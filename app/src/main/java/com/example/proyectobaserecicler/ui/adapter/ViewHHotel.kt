@@ -10,15 +10,11 @@ import com.example.proyectobaserecicler.domain.models.Hotel
 /*
 Recibe la vista creada por el adaptador y mapeo de los datos en la vista.
  */
-class ViewHHotel(view: View,
-                 var deleteOnClick: (Int) -> Unit,
-                 var updateOnClick: (Int) -> Unit
-) : RecyclerView.ViewHolder (view){
-    lateinit var binding: ItemHotelBinding
-
-    init {
-        binding = ItemHotelBinding.bind(view)
-    }
+class ViewHHotel(
+    var binding: ItemHotelBinding,
+    var deleteOnClick: (Int) -> Unit,
+    var updateOnClick: (Int) -> Unit
+) : RecyclerView.ViewHolder (binding.root){
 
 
     //método que se encarga de mapear los item por propiedad del modelo.

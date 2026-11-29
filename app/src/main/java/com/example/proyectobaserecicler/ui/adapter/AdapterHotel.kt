@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proyectobaserecicler.R
+import com.example.proyectobaserecicler.databinding.ItemHotelBinding
 import com.example.proyectobaserecicler.domain.models.Hotel
 
 
@@ -17,12 +18,11 @@ class AdapterHotel(
   Método que crea la view del ViewHolderHotel
    */
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHHotel {
-        val layoutInflater = LayoutInflater.from(parent.context)//objeto para inflar la vista.
-        val layoutItemHotel = R.layout.item_hotel  //accedo al xml del item a crear.
-        val view =  layoutInflater.inflate(layoutItemHotel, parent, false)
+        val layoutInflater = LayoutInflater.from(parent.context)//objeto para inflar la vista--> no podemos cogerlo desde el Activity.
+        val binding = ItemHotelBinding.inflate(layoutInflater, parent, false)
 
       return ViewHHotel(
-           view,
+           binding,
            deleteOnClick,
            updateOnClick
        )

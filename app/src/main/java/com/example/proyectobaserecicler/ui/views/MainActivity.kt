@@ -16,7 +16,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        binding = ActivityMainBinding.inflate(layoutInflater)
+        /*
+        Inflamos tanto la vista, como creamos el binding.
+         */
+        binding = ActivityMainBinding.inflate(layoutInflater)  //tenemos que inflar una vista nueva asociada al Activity.
         setContentView(binding.main)
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
