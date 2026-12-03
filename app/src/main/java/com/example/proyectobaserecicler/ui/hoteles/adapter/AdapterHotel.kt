@@ -3,7 +3,6 @@ package com.santi.pmdm.virgen.hospedaje.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.proyectobaserecicler.R
 import com.example.proyectobaserecicler.databinding.ItemHotelBinding
 import com.example.proyectobaserecicler.domain.models.Hotel
 

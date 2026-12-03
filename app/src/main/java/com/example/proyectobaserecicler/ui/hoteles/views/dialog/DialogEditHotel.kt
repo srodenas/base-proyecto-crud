@@ -1,4 +1,4 @@
-package com.example.proyectobaserecicler.ui.views.dialog
+package com.example.proyectobaserecicler.ui.hoteles.views.dialog
 import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle

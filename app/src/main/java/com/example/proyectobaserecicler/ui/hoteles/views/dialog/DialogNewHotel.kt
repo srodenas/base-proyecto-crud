@@ -1,8 +1,6 @@
-package com.example.proyectobaserecicler.ui.views.dialog
+package com.example.proyectobaserecicler.ui.hoteles.views.dialog
 import android.app.AlertDialog
 import android.app.Dialog
-import android.content.Context
-import android.content.DialogInterface
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -10,7 +8,6 @@ import androidx.fragment.app.DialogFragment
 import com.example.proyectobaserecicler.R
 import com.example.proyectobaserecicler.databinding.DialogNewHotelBinding
 import com.example.proyectobaserecicler.domain.models.Hotel
-import com.example.proyectobaserecicler.ui.views.MainActivity
 
 
 class DialogNewHotel (

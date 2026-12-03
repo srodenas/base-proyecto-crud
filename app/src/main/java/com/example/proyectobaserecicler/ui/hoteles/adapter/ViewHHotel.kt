@@ -1,6 +1,5 @@
 package com.santi.pmdm.virgen.hospedaje.adapter
 
-import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.proyectobaserecicler.databinding.ItemHotelBinding
