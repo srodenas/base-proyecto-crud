@@ -1,4 +1,4 @@
-package com.santi.pmdm.virgen.hospedaje.adapter
+package com.example.proyectobaserecicler.ui.hoteles.adapter
 
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide

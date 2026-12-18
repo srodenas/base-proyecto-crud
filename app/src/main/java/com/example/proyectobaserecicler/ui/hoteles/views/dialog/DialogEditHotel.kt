@@ -5,39 +5,45 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.viewModels
 import com.example.proyectobaserecicler.R
 import com.example.proyectobaserecicler.databinding.DialogNewHotelBinding
 import com.example.proyectobaserecicler.domain.models.ArgumentsHotel
 import com.example.proyectobaserecicler.domain.models.Hotel
+import com.example.proyectobaserecicler.ui.hoteles.viewmodel.HotelesViewModel
+import com.example.proyectobaserecicler.ui.hoteles.viewmodel.HotelesViewModelFactory
 
+/*
+Diálogo para editar un hotel. Reutiliza el layout dialog_new_hotel.xml.
+1.- Los datos del hotel y su posición le llegan por un Bundle (arguments), que Android
+    conserva aunque se rote la pantalla.
+2.- Al aceptar, avisa directamente al ViewModel compartido.
+ */
+class DialogEditHotel : DialogFragment() {
 
-class DialogEditHotel(
-    val hotelToUpdate : Hotel,
-    val nUpdateHotelDialog: (Hotel) -> Unit
-)
-    : DialogFragment() {
-
-
-    val ARGUMENT_NAME : String = ArgumentsHotel.ARGUMENT_NAME
-    val ARGUMENT_CITY : String = ArgumentsHotel.ARGUMENT_CITY
-    val ARGUMENT_PROVINCE :String = ArgumentsHotel.ARGUMENT_PROVINCE
-    val ARGUMENT_PHONE : String = ArgumentsHotel.ARGUMENT_PHONE
-    val ARGUMENT_IMAGE : String = ArgumentsHotel.ARGUMENT_IMAGE
-
-    init {
+    companion object {
         /*
-        Prepararo el Bundle para pasárselo al Dialog.
+        Forma recomendada de crear un DialogFragment con datos: un método newInstance que
+        prepara el Bundle. El constructor se queda vacío, como exige Android.
          */
-        val args = Bundle().apply {
-            putString(ARGUMENT_NAME, hotelToUpdate.name)
-            putString(ARGUMENT_CITY, hotelToUpdate.city)
-            putString(ARGUMENT_PROVINCE, hotelToUpdate.province)
-            putString(ARGUMENT_PHONE, hotelToUpdate.phone)
-            putString(ARGUMENT_IMAGE, hotelToUpdate.image)
+        fun newInstance(position: Int, hotelToUpdate: Hotel): DialogEditHotel {
+            val args = Bundle().apply {
+                putInt(ArgumentsHotel.ARGUMENT_POSITION, position)
+                putString(ArgumentsHotel.ARGUMENT_NAME, hotelToUpdate.name)
+                putString(ArgumentsHotel.ARGUMENT_CITY, hotelToUpdate.city)
+                putString(ArgumentsHotel.ARGUMENT_PROVINCE, hotelToUpdate.province)
+                putString(ArgumentsHotel.ARGUMENT_PHONE, hotelToUpdate.phone)
+                putString(ArgumentsHotel.ARGUMENT_IMAGE, hotelToUpdate.image)
+            }
+            return DialogEditHotel().apply { arguments = args }
         }
-        this.arguments = args
-
     }
+
+    //ViewModel compartido con el Fragment padre (HotelesFragment).
+    private val viewModel: HotelesViewModel by viewModels(
+        ownerProducer = { requireParentFragment() },
+        factoryProducer = { HotelesViewModelFactory() }
+    )
 
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -61,10 +67,10 @@ class DialogEditHotel(
                 val updateHotel = recoverDataLayout(viewDialogEditHotel)
 
                 if (
-                    updateHotel.name.isNullOrEmpty() ||
-                    updateHotel.city.isNullOrEmpty() ||
-                    updateHotel.province.isNullOrEmpty() ||
-                    updateHotel.phone.isNullOrEmpty()
+                    updateHotel.name.isEmpty() ||
+                    updateHotel.city.isEmpty() ||
+                    updateHotel.province.isEmpty() ||
+                    updateHotel.phone.isEmpty()
                 ) {
                     Toast.makeText(
                         requireContext(),
@@ -75,7 +81,8 @@ class DialogEditHotel(
                     dialog.cancel()
 
                 } else {
-                    nUpdateHotelDialog(updateHotel)
+                    val position = requireArguments().getInt(ArgumentsHotel.ARGUMENT_POSITION)
+                    viewModel.editHotel(position, updateHotel)  //avisamos al ViewModel
                 }
             }
 
@@ -93,11 +100,11 @@ class DialogEditHotel(
 
             val binding = DialogNewHotelBinding.bind(viewDialogEditHotel)
             if (arguments != null) {
-                binding.txtViewName.setText(arguments?.getString(ARGUMENT_NAME))
-                binding.txtViewCity.setText(arguments?.getString(ARGUMENT_CITY))
-                binding.txtViewProvence.setText(arguments?.getString(ARGUMENT_PROVINCE))
-                binding.txtViewPhone.setText(arguments?.getString(ARGUMENT_PHONE))
-                binding.txtViewUrlImage.setText(arguments?.getString(ARGUMENT_IMAGE))
+                binding.txtViewName.setText(arguments.getString(ArgumentsHotel.ARGUMENT_NAME))
+                binding.txtViewCity.setText(arguments.getString(ArgumentsHotel.ARGUMENT_CITY))
+                binding.txtViewProvence.setText(arguments.getString(ArgumentsHotel.ARGUMENT_PROVINCE))
+                binding.txtViewPhone.setText(arguments.getString(ArgumentsHotel.ARGUMENT_PHONE))
+                binding.txtViewUrlImage.setText(arguments.getString(ArgumentsHotel.ARGUMENT_IMAGE))
             }
 
     }

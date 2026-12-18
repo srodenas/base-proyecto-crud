@@ -7,7 +7,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.proyectobaserecicler.databinding.ActivityMainBinding
-import com.example.proyectobaserecicler.ui.hoteles.controller.Controller
 
 class MainActivity : AppCompatActivity() {
     lateinit var binding : ActivityMainBinding

@@ -23,18 +23,16 @@ Only the template example tests exist so far.
 
 ## Architecture
 
-Layers under `app/src/main/java/com/example/proyectobaserecicler/`:
+Clean architecture + MVVM (Views/ViewBinding, no Compose). Layers under `app/src/main/java/com/example/proyectobaserecicler/`; dependencies point inwards (`ui` → `domain` ← `data`):
 
-- `domain/` – `Hotel` model (mutable POJO-style class), `ArgumentsHotel` (Bundle keys), and `InterfaceDao` (data-access contract).
-- `data/` – `Repository` is an `object` holding the hard-coded seed list; `DaoHotels` implements `InterfaceDao` as a singleton via a private constructor plus `companion object { val myDao by lazy { ... } }`. There is no persistence: CRUD changes live only in the controller's in-memory list.
+- `domain/` – pure Kotlin. `models/Hotel` (immutable `data class`, no id), `models/ArgumentsHotel` (Bundle keys, incl. `ARGUMENT_POSITION`), `interfaces/HotelRepository` (repository contract) and `usecases/` (`Get/Add/Update/DeleteHotelUseCase`, one action each, called via `operator fun invoke`). CRUD is position-based.
+- `data/` – `Repository` is an `object` holding the hard-coded seed list; `DaoHotels` is a singleton (private constructor + `companion object { val myDao by lazy { ... } }`) that owns the in-memory `MutableList` and always returns copies (`toList()`); `HotelRepositoryImpl` implements `HotelRepository` on top of `DaoHotels`. No persistence: changes are lost when the app closes.
 - `ui/` – `MainActivity` only inflates `activity_main.xml`, which statically hosts `HotelesFragment` in a `FragmentContainerView`. Everything hotel-related lives in `ui/hoteles/`.
 
 Flow inside `ui/hoteles/`:
 
-1. `HotelesFragment.onViewCreated` sets the `LinearLayoutManager` on the RecyclerView, then creates `Controller(this)` and calls `controller.setAdapter()`. The layout manager must be set **before** the Controller is built, because the Controller reads it back for `scrollToPositionWithOffset`.
-2. `Controller` owns the `MutableList<Hotel>` (copied from `DaoHotels.myDao.getDataHotels()`), builds `AdapterHotel`, wires the add button, and handles add/edit/delete. It reaches views through `fragment.binding`, uses `fragment.requireContext()` for Toasts, and `fragment.parentFragmentManager` to show dialogs.
-3. `AdapterHotel` / `ViewHHotel` receive delete/update callbacks as lambdas `(Int) -> Unit`; the ViewHolder takes an `ItemHotelBinding`, renders with Glide, and checks `bindingAdapterPosition != NO_POSITION` before invoking callbacks.
-4. `views/dialog/` holds `DialogFragment`s (`DialogNewHotel`, `DialogEditHotel`, `DialogDeleteHotel`) that report results back to the Controller via constructor lambdas. New and Edit both reuse `dialog_new_hotel.xml`; Edit passes current values through a `Bundle` built with `ArgumentsHotel` keys.
-5. After mutating the list, the Controller calls granular `notifyItemInserted/Removed` (edit = remove + insert at same position) rather than `notifyDataSetChanged`.
-
-Gotcha: `AdapterHotel.kt`, `ViewHHotel.kt` and `DialogDeleteHotel.kt` declare packages (`com.santi.pmdm.virgen.hospedaje.adapter` / `.dialogues`) that don't match their directories. Kotlin allows this, so imports must use the declared package, not the folder path.
+1. `viewmodel/HotelesViewModelFactory` wires dependencies by hand (DaoHotels → HotelRepositoryImpl → use cases → ViewModel); no Hilt.
+2. `viewmodel/HotelesViewModel` holds UI state. Convention (keep it): private `MutableLiveData` named with `_` and a public read-only `LiveData` without it (`_hotels`/`hotels`, `_message`/`message`, `_scrollPosition`/`scrollPosition`). `message` and `scrollPosition` are one-shot: the view consumes them and calls `onMessageShown()` / `onScrollDone()` to reset to `null`. In `addHotel`/`editHotel` the scroll position is set **before** publishing the new list.
+3. `views/HotelesFragment` gets the VM with `by viewModels { HotelesViewModelFactory() }`, observes with `viewLifecycleOwner`, calls `adapter.submitList(list) { ... }` and does `scrollToPositionWithOffset(pos, 20)` inside the commit callback (after the diff is applied). Dialogs are shown with `childFragmentManager`.
+4. `adapter/AdapterHotel` is a `ListAdapter` with `DiffUtil` (items compared by full equality, so an edit animates as remove + insert, as the old Controller did). `ViewHHotel` takes an `ItemHotelBinding`, renders with Glide and checks `bindingAdapterPosition != NO_POSITION` before invoking the `(Int) -> Unit` callbacks.
+5. `views/dialog/` `DialogFragment`s have empty constructors, receive data via `newInstance(...)` + `Bundle`, and share the Fragment's ViewModel with `viewModels(ownerProducer = { requireParentFragment() }, ...)`, calling it directly. New and Edit reuse `dialog_new_hotel.xml`; empty-field validation (Toast) stays in the dialogs.

@@ -5,14 +5,30 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.viewModels
 import com.example.proyectobaserecicler.R
 import com.example.proyectobaserecicler.databinding.DialogNewHotelBinding
 import com.example.proyectobaserecicler.domain.models.Hotel
+import com.example.proyectobaserecicler.ui.hoteles.viewmodel.HotelesViewModel
+import com.example.proyectobaserecicler.ui.hoteles.viewmodel.HotelesViewModelFactory
 
+/*
+Diálogo para añadir un hotel nuevo.
+Ya no recibe una lambda por constructor (se perdería al rotar la pantalla, porque Android
+recrea los DialogFragment usando el constructor vacío). En su lugar, habla directamente
+con el ViewModel compartido.
+ */
+class DialogNewHotel : DialogFragment() {
 
-class DialogNewHotel (
-    val onNewHotelDialog: (Hotel)-> Unit
-): DialogFragment() {
+    /*
+    ViewModel compartido: con ownerProducer = requireParentFragment() le decimos que el dueño
+    es el Fragment padre (HotelesFragment), así obtenemos SU MISMA instancia del ViewModel.
+    Para ello, el padre debe abrir el diálogo con childFragmentManager.
+     */
+    private val viewModel: HotelesViewModel by viewModels(
+        ownerProducer = { requireParentFragment() },
+        factoryProducer = { HotelesViewModelFactory() }
+    )
 
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -28,10 +44,10 @@ class DialogNewHotel (
 
                 val newHotel = recoverDataLayout(viewDialogNewHotel)
                 if (
-                    newHotel.name.isNullOrEmpty() ||
-                    newHotel.city.isNullOrEmpty() ||
-                    newHotel.province.isNullOrEmpty() ||
-                    newHotel.phone.isNullOrEmpty()
+                    newHotel.name.isEmpty() ||
+                    newHotel.city.isEmpty() ||
+                    newHotel.province.isEmpty() ||
+                    newHotel.phone.isEmpty()
                 ) {
                     Toast.makeText(
                         requireContext(),
@@ -42,7 +58,7 @@ class DialogNewHotel (
                     dialog.cancel()
 
                 } else {
-                    onNewHotelDialog(newHotel)
+                    viewModel.addHotel(newHotel)  //avisamos al ViewModel
                 }
             }
 
@@ -65,4 +81,3 @@ class DialogNewHotel (
         )
     }
 }
-

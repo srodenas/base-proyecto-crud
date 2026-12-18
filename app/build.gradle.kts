@@ -43,6 +43,8 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.fragment)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx) //ViewModel (MVVM)
+    implementation(libs.androidx.lifecycle.livedata)      //LiveData y MutableLiveData
     implementation(libs.androidx.recyclerview)
     implementation(libs.material)
     testImplementation(libs.junit)
