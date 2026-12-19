@@ -34,9 +34,13 @@ class HotelesViewModel(
     private val _message = MutableLiveData<String?>()
     val message: LiveData<String?> = _message
 
-    //Posición a la que la vista debe hacer scroll tras añadir o editar. null = no hacer scroll.
-    private val _scrollPosition = MutableLiveData<Int?>()
-    val scrollPosition: LiveData<Int?> = _scrollPosition
+    /*
+    Último cambio hecho en la lista (insertado, editado o borrado, y en qué posición).
+    La vista lo usa para saber qué notifyItem... tiene que lanzar al adaptador.
+    null = no hay cambio concreto (carga inicial o rotación): la vista pinta la lista entera.
+     */
+    private val _hotelChange = MutableLiveData<HotelChange?>()
+    val hotelChange: LiveData<HotelChange?> = _hotelChange
 
 
     init {
@@ -53,23 +57,27 @@ class HotelesViewModel(
     fun getHotel(position: Int): Hotel? = _hotels.value?.getOrNull(position)
 
     /*
-    Añade un nuevo hotel al final y pide hacer scroll hasta él.
-    Importante: primero indicamos la posición del scroll y después publicamos la lista,
-    para que, cuando el adaptador termine de pintarla, ya sepa a dónde desplazarse.
+    IMPORTANTE en los tres métodos siguientes: primero indicamos QUÉ ha cambiado (_hotelChange)
+    y después publicamos la lista nueva (_hotels). Así, cuando el observer de la lista se ejecute,
+    ya sabe qué notifyItem... tiene que lanzar.
+     */
+
+    /*
+    Añade un nuevo hotel al final.
      */
     fun addHotel(hotel: Hotel) {
         addHotelUseCase(hotel)
         val newList = getHotelsUseCase()
-        _scrollPosition.value = newList.lastIndex
+        _hotelChange.value = HotelChange.Inserted(newList.lastIndex)  //Insertado en la última posición.
         _hotels.value = newList
     }
 
     /*
-    Sustituye el hotel de esa posición por el editado y pide hacer scroll hasta él.
+    Sustituye el hotel de esa posición por el editado.
      */
     fun editHotel(position: Int, hotel: Hotel) {
         updateHotelUseCase(position, hotel)
-        _scrollPosition.value = position
+        _hotelChange.value = HotelChange.Updated(position)
         loadHotels()
     }
 
@@ -78,6 +86,7 @@ class HotelesViewModel(
      */
     fun deleteHotel(position: Int) {
         deleteHotelUseCase(position)
+        _hotelChange.value = HotelChange.Removed(position)
         loadHotels()
         _message.value = "Pueblo borrado"
     }
@@ -90,9 +99,11 @@ class HotelesViewModel(
     }
 
     /*
-    La vista avisa de que ya ha hecho el scroll, para no repetirlo.
+    La vista avisa de que ya ha notificado el cambio al adaptador. Lo ponemos a null porque un
+    LiveData guarda su último valor indefinidamente: si no, al rotar la pantalla o en el siguiente
+    cambio se volvería a aplicar un cambio antiguo.
      */
-    fun onScrollDone() {
-        _scrollPosition.value = null
+    fun onHotelChangeDone() {
+        _hotelChange.value = null
     }
 }

@@ -29,8 +29,8 @@ class DialogDeleteHotel : DialogFragment() {
 
     //ViewModel compartido con el Fragment padre (HotelesFragment).
     private val viewModel: HotelesViewModel by viewModels(
-        ownerProducer = { requireParentFragment() },
-        factoryProducer = { HotelesViewModelFactory() }
+        ownerProducer = { requireParentFragment() },  //es el padre del DialogFragment (HotelesFragment)
+        factoryProducer = { HotelesViewModelFactory() } //Es la factoría que creará el ViewModel.
     )
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -41,7 +41,7 @@ class DialogDeleteHotel : DialogFragment() {
         builder.setMessage("¿Deseas borrar el alojamiento $name?")
 
             .setPositiveButton("Sí") { dialog, id ->
-                viewModel.deleteHotel(pos)  //avisamos al ViewModel
+                viewModel.deleteHotel(pos)  //avisamos al ViewModel que es el mismo que en el Fragment padre.
             }
 
             .setNegativeButton("No") { dialog, id ->

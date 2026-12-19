@@ -20,9 +20,12 @@ Factoría del ViewModel.
  */
 class HotelesViewModelFactory : ViewModelProvider.Factory {
 
-    @Suppress("UNCHECKED_CAST")
+    @Suppress("UNCHECKED_CAST")  // para que no chille el compilador. Los genéricos sólo existen al compilar.
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(HotelesViewModel::class.java)) {
+
+        //Comprueba si el ViewModel que pide Android es del tipo HotelesViewModel.
+        //No sería necesario, porque esta factoría sólo crea un viewmodel, pero de esta forma se pueden crear diferentes viewmodel.
+        if (modelClass == HotelesViewModel::class.java) {
             val repository = HotelRepositoryImpl(DaoHotels.myDao)
             return HotelesViewModel(
                 GetHotelsUseCase(repository),
@@ -34,3 +37,13 @@ class HotelesViewModelFactory : ViewModelProvider.Factory {
         throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
     }
 }
+
+
+/*
+Esqueleto por defecto:
+class HotelesViewModelFactory : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        return super.create(modelClass)
+    }
+}
+ */

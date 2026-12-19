@@ -5,8 +5,8 @@ Nuestro modelo de dominio.
 Ahora es una data class inmutable (todas sus propiedades son val):
 1.- La data class nos genera automáticamente equals(), hashCode(), toString() y copy().
 2.- Al ser inmutable, nunca modificamos un hotel "por dentro". Si editamos, creamos un
-    objeto nuevo. Esto es imprescindible para que el DiffUtil del ListAdapter pueda comparar
-    la lista vieja con la nueva y detectar qué ha cambiado.
+    objeto nuevo y lo sustituimos en la lista. Así nadie puede cambiar los datos sin pasar
+    por el ViewModel.
  */
 data class Hotel(
     val name: String,
