@@ -29,6 +29,8 @@ Clean architecture + MVVM (Views/ViewBinding, no Compose). Layers under `app/src
 - `data/` – `Repository` is an `object` holding the hard-coded seed list; `DaoHotels` is a singleton (private constructor + `companion object { val myDao by lazy { ... } }`) that owns the in-memory `MutableList` and always returns copies (`toList()`); `HotelRepositoryImpl` implements `HotelRepository` on top of `DaoHotels`. No persistence: changes are lost when the app closes.
 - `ui/` – `MainActivity` only inflates `activity_main.xml`, which statically hosts `HotelesFragment` in a `FragmentContainerView`. Everything hotel-related lives in `ui/hoteles/`.
 
+Coroutines (prepared for a future API): `HotelRepository`, use cases and `DaoHotels` are `suspend`. `DaoHotels` simulates latency with `delay(300)` and guards its list with a `Mutex`. Thread switching lives **only** in `HotelRepositoryImpl` (`withContext(Dispatchers.IO)`, "main-safe" convention); the ViewModel just uses `viewModelScope.launch` and sets LiveData with `.value` on Main — don't add `withContext` there. In each CRUD method the VM fetches the new list first and then sets `_hotelChange` and `_hotels` back-to-back (avoids an inconsistent notify if the view is recreated during the suspension).
+
 Flow inside `ui/hoteles/`:
 
 1. `viewmodel/HotelesViewModelFactory` wires dependencies by hand (DaoHotels → HotelRepositoryImpl → use cases → ViewModel); no Hilt.
