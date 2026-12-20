@@ -19,7 +19,10 @@ Gradle wrapper, single `:app` module, version catalog in `gradle/libs.versions.t
 ./gradlew test --tests "com.example.proyectobaserecicler.ExampleUnitTest"   # single test class
 ```
 
-Only the template example tests exist so far.
+JVM unit tests live in `app/src/test` (no instrumented tests beyond the template yet):
+- `fakes/FakeHotelRepository` implements `HotelRepository` with its own list (never test through the `DaoHotels` singleton: its state leaks between tests); `fakes/TestHotels` holds sample data; `fakes/MainDispatcherRule` swaps `Dispatchers.Main` for a `StandardTestDispatcher`.
+- `domain/usecases/*Test` – one class per use case, inside `runTest`.
+- `ui/hoteles/viewmodel/HotelesViewModelTest` – needs `InstantTaskExecutorRule` + `MainDispatcherRule`; call `advanceUntilIdle()` after creating the VM (the `init` load is queued) and after each action. Includes a test that `hotelChange` is already set when `hotels` emits (the order the Fragment relies on).
 
 ## Architecture
 
