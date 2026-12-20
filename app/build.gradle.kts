@@ -49,6 +49,8 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)      //runTest, dispatchers de test y tiempo virtual
+    testImplementation(libs.androidx.arch.core.testing)   //InstantTaskExecutorRule para LiveData
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 
