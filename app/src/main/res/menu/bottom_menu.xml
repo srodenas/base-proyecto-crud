@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Menú del BottomNavigationView: hoteles y los dos fragmentos.
+Igual que en el Drawer, cada id coincide con el de su destino en nav_graph.xml.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@id/hotelesFragment"
+        android:icon="@drawable/ic_hotel_24"
+        android:title="@string/menu_hoteles" />
+    <item
+        android:id="@id/fragmento1Fragment"
+        android:icon="@drawable/ic_looks_one_24"
+        android:title="@string/menu_fragmento1" />
+    <item
+        android:id="@id/fragmento2Fragment"
+        android:icon="@drawable/ic_looks_two_24"
+        android:title="@string/menu_fragmento2" />
+</menu>

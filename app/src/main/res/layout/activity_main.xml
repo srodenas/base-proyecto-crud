@@ -1,17 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+Layout principal del Activity. Lo dividimos en piezas con <include> para que cada fichero sea pequeño:
+
+activity_main.xml (DrawerLayout)
+ ├── include app_bar_layout_drawer.xml   (lo que se ve cuando el Drawer está cerrado)
+ │    ├── AppBarLayout + Toolbar          (barra superior con el título y el menú de opciones)
+ │    ├── include content_ppal.xml        (contenedor de fragmentos: NavHostFragment)
+ │    └── include bottom_navigation.xml   (BottomNavigationView)
+ └── NavigationView                       (el Drawer: cabecera nav_header.xml + menú drawer_menu.xml)
+
+Reglas del DrawerLayout:
+1.- El PRIMER hijo es el contenido principal (ocupa toda la pantalla).
+2.- El hijo con layout_gravity="start" es el panel que se desliza desde la izquierda (el Drawer).
+
+ViewBinding y los include: si el <include> tiene android:id, ViewBinding genera un binding anidado.
+Así, desde MainActivity llegamos a todo: binding.appBarLayoutDrawer.toolbar,
+binding.appBarLayoutDrawer.bottomNavigation.root, etc.
+-->
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".ui.MainActivity"
-    android:orientation="vertical">
+    tools:openDrawer="start">
 
-
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/fragmentContainerView"
-        android:name="com.example.proyectobaserecicler.ui.hoteles.views.HotelesFragment"
+    <!-- 1.- Contenido principal -->
+    <include
+        android:id="@+id/app_bar_layout_drawer"
+        layout="@layout/app_bar_layout_drawer"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-</LinearLayout>
+        android:layout_height="match_parent" />
+
+    <!-- 2.- El Drawer: cabecera (headerLayout) + opciones (menu) -->
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/nav_view"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        app:headerLayout="@layout/nav_header"
+        app:menu="@menu/drawer_menu" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

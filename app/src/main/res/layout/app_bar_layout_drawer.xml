@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Contenido principal que se ve con el Drawer cerrado. Lo apilamos en vertical:
+1.- Arriba la barra (AppBarLayout + MaterialToolbar). MainActivity la convierte en la ActionBar
+    con setSupportActionBar, y Navigation pone el título y el botón hamburguesa.
+2.- En medio el contenido (content_ppal.xml), con layout_weight="1" para ocupar todo el hueco libre.
+3.- Abajo la barra de navegación inferior (bottom_navigation.xml).
+
+Ojo: para que un <include> pueda cambiar los layout_* (como layout_weight) hay que indicar
+layout_width y layout_height en el propio include; si no, Android ignora el resto.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.MainActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <include
+        android:id="@+id/content_ppal"
+        layout="@layout/content_ppal"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <include
+        android:id="@+id/bottom_navigation"
+        layout="@layout/bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+</LinearLayout>

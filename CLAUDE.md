@@ -8,7 +8,7 @@ Teaching project for a PMDM (Android multimedia/mobile programming) course: a si
 
 ## Build and test
 
-Gradle wrapper, single `:app` module, version catalog in `gradle/libs.versions.toml` (AGP 9.x, compileSdk 37, minSdk 24, Java 11, ViewBinding enabled, Glide for images).
+Gradle wrapper, single `:app` module, version catalog in `gradle/libs.versions.toml` (AGP 9.x, compileSdk 37, minSdk 24, Java 11, ViewBinding enabled, Glide for images, Navigation Component 2.9).
 
 ```bash
 ./gradlew assembleDebug                 # build the debug APK
@@ -27,7 +27,14 @@ Clean architecture + MVVM (Views/ViewBinding, no Compose). Layers under `app/src
 
 - `domain/` – pure Kotlin. `models/Hotel` (immutable `data class`, no id), `models/ArgumentsHotel` (Bundle keys, incl. `ARGUMENT_POSITION`), `interfaces/HotelRepository` (repository contract) and `usecases/` (`Get/Add/Update/DeleteHotelUseCase`, one action each, called via `operator fun invoke`). CRUD is position-based.
 - `data/` – `Repository` is an `object` holding the hard-coded seed list; `DaoHotels` is a singleton (private constructor + `companion object { val myDao by lazy { ... } }`) that owns the in-memory `MutableList` and always returns copies (`toList()`); `HotelRepositoryImpl` implements `HotelRepository` on top of `DaoHotels`. No persistence: changes are lost when the app closes.
-- `ui/` – `MainActivity` only inflates `activity_main.xml`, which statically hosts `HotelesFragment` in a `FragmentContainerView`. Everything hotel-related lives in `ui/hoteles/`.
+- `ui/` – `MainActivity` is the app shell (Toolbar + Drawer + BottomNavigation around a `NavHostFragment`). Everything hotel-related lives in `ui/hoteles/`; `ui/creditos/`, `ui/fragmento1/`, `ui/fragmento2/` are simple screens (the last two are placeholders with a centered TextView); `ui/dialog/DialogLogout` confirms logout (no login exists yet: it just `finish()`es).
+
+Navigation (Navigation Component + `NavigationUI`, no Safe Args):
+
+- Layouts are split with `<include>` on purpose (the user asked for it): `activity_main.xml` (`DrawerLayout`, id `main`) → include `app_bar_layout_drawer.xml` (vertical LinearLayout: AppBarLayout/MaterialToolbar, include `content_ppal.xml` with the `NavHostFragment` `nav_host_fragment`, include `bottom_navigation.xml` whose root is the `BottomNavigationView`) + `NavigationView` (`nav_header.xml` + `menu/drawer_menu.xml`). Reach them via nested ViewBinding: `binding.appBarLayoutDrawer.toolbar`, `binding.appBarLayoutDrawer.bottomNavigation.root`; the header via `NavHeaderBinding.bind(navView.getHeaderView(0))`.
+- `res/navigation/nav_graph.xml` (start: `hotelesFragment`). Menu item ids in `drawer_menu`, `bottom_menu` and `toolbar_menu` (overflow) are **the same ids as the destinations**, so `setupWithNavController` / `onNavDestinationSelected` navigate with no `when`. All four destinations are top-level in `AppBarConfiguration` (hamburger everywhere).
+- Drawer: logout lives in its own `<group>` (that draws the divider) and is not a destination, so `MainActivity` replaces the NavigationView item listener to handle it and delegates the rest to `NavigationUI`. Back closes the open drawer via an `OnBackPressedCallback` toggled by a `DrawerListener` and re-synced in `onRestoreInstanceState` (a drawer restored open after rotation doesn't fire `onDrawerOpened`). Header shows placeholder user data (strings) until registration exists.
+- Insets: the listener on `main` pads its two children (`appBarLayoutDrawer.root` and `navView`), not the `DrawerLayout` itself, which ignores its own padding when laying out children; it returns `CONSUMED` so BottomNavigationView/NavigationView don't add them again.
 
 Coroutines (prepared for a future API): `HotelRepository`, use cases and `DaoHotels` are `suspend`. `DaoHotels` simulates latency with `delay(300)` and guards its list with a `Mutex`. Thread switching lives **only** in `HotelRepositoryImpl` (`withContext(Dispatchers.IO)`, "main-safe" convention); the ViewModel just uses `viewModelScope.launch` and sets LiveData with `.value` on Main — don't add `withContext` there. In each CRUD method the VM fetches the new list first and then sets `_hotelChange` and `_hotels` back-to-back (avoids an inconsistent notify if the view is recreated during the suspension).
 

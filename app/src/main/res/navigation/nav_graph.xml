@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Grafo de navegación: aquí declaramos TODOS los destinos (Fragments) de la app.
+- startDestination: el destino con el que arranca la app (los hoteles).
+- El id de cada destino es la clave de todo: los items de los menús (Drawer, Bottom y Toolbar)
+  tienen EXACTAMENTE el mismo id que su destino. Así NavigationUI sabe a dónde navegar al pulsar
+  un item sin que tengamos que escribir un when con cada opción.
+- android:label es el título que se pondrá en la Toolbar al llegar a ese destino.
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/hotelesFragment">
+
+    <fragment
+        android:id="@+id/hotelesFragment"
+        android:name="com.example.proyectobaserecicler.ui.hoteles.views.HotelesFragment"
+        android:label="@string/menu_hoteles"
+        tools:layout="@layout/fragment_hoteles" />
+
+    <fragment
+        android:id="@+id/creditosFragment"
+        android:name="com.example.proyectobaserecicler.ui.creditos.CreditosFragment"
+        android:label="@string/menu_creditos"
+        tools:layout="@layout/fragment_creditos" />
+
+    <fragment
+        android:id="@+id/fragmento1Fragment"
+        android:name="com.example.proyectobaserecicler.ui.fragmento1.Fragmento1Fragment"
+        android:label="@string/menu_fragmento1"
+        tools:layout="@layout/fragment_fragmento1" />
+
+    <fragment
+        android:id="@+id/fragmento2Fragment"
+        android:name="com.example.proyectobaserecicler.ui.fragmento2.Fragmento2Fragment"
+        android:label="@string/menu_fragmento2"
+        tools:layout="@layout/fragment_fragmento2" />
+</navigation>

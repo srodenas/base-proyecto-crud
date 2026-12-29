@@ -132,10 +132,12 @@ class HotelesFragment : Fragment() {
         Con viewLifecycleOwner, el LiveData quita el observador AUTOMÁTICAMENTE en onDestroyView,
         así que siempre hay un único observador por vista.
 
-        Nota: en nuestra app el Fragment está fijo en activity_main.xml y no navegamos a otros
-        Fragments, así que hoy funcionaría también con this. Aun así es la práctica recomendada
-        (Android Lint avisa con la regla FragmentLiveDataObserve). En un Activity no existe esta
-        diferencia, porque su vista vive lo mismo que ella: allí sí se usa this.
+        Nota: ahora que tenemos Navigation (Drawer, BottomNavigation y menú de la Toolbar) esto
+        pasa de verdad: al ir a otro destino (p.ej. Fragmento 1), el NavController destruye la
+        vista de HotelesFragment pero deja el Fragment en la pila. Al volver, se ejecuta otra vez
+        onViewCreated. Con this, tendríamos observadores duplicados (Android Lint avisa con la regla
+        FragmentLiveDataObserve). En un Activity no existe esta diferencia, porque su vista vive
+        lo mismo que ella: allí sí se usa this.
          */
 
         //Cada vez que cambia la lista, se la pasamos al adaptador y le notificamos el cambio.

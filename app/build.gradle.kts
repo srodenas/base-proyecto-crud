@@ -46,6 +46,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx) //ViewModel (MVVM)
     implementation(libs.androidx.lifecycle.livedata)      //LiveData y MutableLiveData
     implementation(libs.kotlinx.coroutines.android)       //Corrutinas (Dispatchers.Main en Android)
+    implementation(libs.androidx.navigation.fragment.ktx) //Navigation: NavHostFragment y NavController
+    implementation(libs.androidx.navigation.ui.ktx)       //Navigation: conecta Toolbar, Drawer y BottomNavigation
     implementation(libs.androidx.recyclerview)
     implementation(libs.material)
     testImplementation(libs.junit)

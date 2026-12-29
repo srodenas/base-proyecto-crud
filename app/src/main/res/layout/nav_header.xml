@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Cabecera del Drawer: imagen, nombre y correo del usuario.
+Ahora mismo muestra datos de ejemplo; cuando exista el registro de usuarios, MainActivity
+rellenará estas vistas con los datos del usuario registrado (la imagen, con Glide).
+La imagen es redonda gracias a ShapeableImageView + shapeAppearanceOverlay (ver themes.xml).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/colorPrimaryContainer"
+    android:gravity="bottom"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/iv_user"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_marginTop="16dp"
+        android:background="?attr/colorSurface"
+        android:contentDescription="@string/nav_header_image_desc"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_account_circle_24"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
+
+    <TextView
+        android:id="@+id/tv_user_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/nav_header_name"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textColor="?attr/colorOnPrimaryContainer" />
+
+    <TextView
+        android:id="@+id/tv_user_email"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/nav_header_email"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnPrimaryContainer" />
+</LinearLayout>

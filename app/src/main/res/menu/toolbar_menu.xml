@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Menú de opciones de la Toolbar (los tres puntos de la barra superior).
+showAsAction="never": todas las opciones aparecen en la lista desplegable.
+Son los mismos destinos que en el Drawer, con los mismos ids que en nav_graph.xml.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@id/hotelesFragment"
+        android:icon="@drawable/ic_hotel_24"
+        android:title="@string/menu_hoteles"
+        app:showAsAction="never" />
+    <item
+        android:id="@id/creditosFragment"
+        android:icon="@drawable/ic_info_24"
+        android:title="@string/menu_creditos"
+        app:showAsAction="never" />
+    <item
+        android:id="@id/fragmento1Fragment"
+        android:icon="@drawable/ic_looks_one_24"
+        android:title="@string/menu_fragmento1"
+        app:showAsAction="never" />
+    <item
+        android:id="@id/fragmento2Fragment"
+        android:icon="@drawable/ic_looks_two_24"
+        android:title="@string/menu_fragmento2"
+        app:showAsAction="never" />
+</menu>

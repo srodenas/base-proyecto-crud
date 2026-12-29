@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Menú del Drawer (NavigationView).
+1.- Los ids de los items son los MISMOS que los de los destinos de nav_graph.xml.
+2.- checkableBehavior="single": sólo un item marcado a la vez (el destino en el que estamos).
+3.- La línea de separación: NavigationView dibuja un divisor entre dos <group> con DISTINTO id.
+    Por eso el logout va en su propio grupo. No es un destino: lo trata MainActivity a mano.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:showIn="navigation_view">
+
+    <group
+        android:id="@+id/group_destinos"
+        android:checkableBehavior="single">
+        <item
+            android:id="@id/hotelesFragment"
+            android:icon="@drawable/ic_hotel_24"
+            android:title="@string/menu_hoteles" />
+        <item
+            android:id="@id/creditosFragment"
+            android:icon="@drawable/ic_info_24"
+            android:title="@string/menu_creditos" />
+        <item
+            android:id="@id/fragmento1Fragment"
+            android:icon="@drawable/ic_looks_one_24"
+            android:title="@string/menu_fragmento1" />
+        <item
+            android:id="@id/fragmento2Fragment"
+            android:icon="@drawable/ic_looks_two_24"
+            android:title="@string/menu_fragmento2" />
+    </group>
+
+    <group android:id="@+id/group_sesion">
+        <item
+            android:id="@+id/logout"
+            android:icon="@drawable/ic_logout_24"
+            android:title="@string/menu_logout" />
+    </group>
+</menu>

@@ -6,4 +6,10 @@
     </style>
 
     <style name="Theme.ProyectoBaseRecicler" parent="Base.Theme.ProyectoBaseRecicler" />
+
+    <!-- Forma circular para la imagen del usuario en la cabecera del Drawer (nav_header.xml) -->
+    <style name="ShapeAppearance.App.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>
