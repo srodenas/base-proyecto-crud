@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Secuencias del logout</title>
+<meta name="claude:search" content="Diagramas de secuencia UML del cierre de sesión de una app Android en Kotlin con MVVM y Clean Architecture. Seis diagramas separados: cancelar, confirmar en la interfaz, borrado de los datos, rotación con el diálogo abierto, entrada sin sesión y salida de la app. Se lee de arriba abajo, con un mapa al principio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--soft:light-dark(#4a5459,#a9b8bf);--red:light-dark(#d3110a,#ff7a6e);--onred:light-dark(#fff,#10191e);--slate:light-dark(#2e6f8e,#7fbdda);--pale:light-dark(#e3ecf0,#1c2c35);--line:light-dark(#b9c4c9,#40525c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(28px,4vw,52px) max(4vw,16px)}
+header>*,section>*,footer>*{max-width:1240px;margin-inline:auto}
+header{background:var(--pale)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin-block:0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}
+p{margin-block:0 14px}p>span{display:block;max-width:68ch}
+section{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+figure{margin-block:20px 0}
+figcaption{margin-top:14px;max-width:72ch}
+svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+a{color:var(--slate)}svg a text{fill:var(--slate);text-decoration:underline}
+a:focus-visible{outline:3px solid var(--slate);outline-offset:3px}
+code{font-size:.92em;overflow-wrap:anywhere}
+ul{margin:0 auto;padding-left:20px}li{margin-bottom:6px;max-width:72ch}
+</style></head><body>
+
+<header>
+<h1>Secuencias del logout</h1>
+<p><span>El diálogo pregunta, <code>MainViewModel</code> manda borrar los datos y <code>MainActivity</code> vuelve al login cuando <code>sessionClosed</code> pasa a <code>true</code>.</span></p>
+<figure><div class="scroll"><svg style="min-width:660px;max-width:1000px" viewBox="0 0 1000 290" role="img" aria-label="Desde MainActivity se abre el diálogo. Con No se vuelve a MainActivity. Con Sí se borran los datos y se llega a LoginActivity. Si se entra en MainActivity sin sesión, se va directamente a LoginActivity.">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.8">
+<path d="M176 124H322" marker-end="url(#m)"/><path d="M322 158H178" marker-end="url(#m)"/>
+<path d="M482 140H594" marker-end="url(#m)"/><path d="M756 140H826" marker-end="url(#m)"/>
+<path d="M97 110V40H910V108" marker-end="url(#m)"/>
+<path d="M366 172V232H440V174" marker-end="url(#m)"/><path d="M638 172V232H712V174" marker-end="url(#m)"/>
+</g>
+<g text-anchor="middle" font-size="16" font-weight="600">
+<g fill="var(--bg)" stroke="currentColor" stroke-width="1.5"><rect x="20" y="110" width="156" height="60" rx="6"/><rect x="324" y="110" width="158" height="60" rx="6"/><rect x="596" y="110" width="160" height="60" rx="6"/></g>
+<rect x="828" y="110" width="160" height="60" rx="6" fill="var(--red)"/>
+<g fill="currentColor"><text x="98" y="146">MainActivity</text><text x="403" y="146">DialogLogout</text><text x="676" y="146">Borrar datos</text></g>
+<text x="908" y="146" fill="var(--onred)">LoginActivity</text>
+</g>
+<g text-anchor="middle" font-size="14">
+<a href="#sin-sesion"><text x="504" y="30">5. Entra sin sesión</text></a>
+<text x="250" y="112" fill="currentColor">Cerrar sesión</text>
+<a href="#no"><text x="250" y="180">1. Pulsa No</text></a>
+<a href="#si"><text x="538" y="126">2. Pulsa Sí</text></a>
+<a href="#rotar"><text x="403" y="254">4. Rotar el móvil</text></a>
+<a href="#datos"><text x="675" y="254">3. Cómo se borran</text></a>
+<a href="#salir"><text x="675" y="278">6. Salir de la app</text></a>
+</g></svg></div></figure>
+</header>
+
+<section>
+<h2>Cómo leerlos</h2>
+<ul>
+<li>El tiempo va de arriba abajo. Los números marcan el orden de los pasos.</li>
+<li>Flecha continua: una llamada. Flecha discontinua: una respuesta o un aviso de <code>LiveData</code>.</li>
+<li>Etiqueta roja: el ViewModel cambia el valor de <code>_sessionClosed</code>.</li>
+<li>Zona sombreada: trabajo en un hilo de fondo (<code>Dispatchers.IO</code>). Todo lo demás ocurre en el hilo principal.</li>
+</ul>
+</section>
+<main id="d"></main>
+<footer style="border-top:1px solid var(--line)"><p><span>El reinicio de los hoteles es provisional. Cuando haya una API con Retrofit, la lista vendrá del servidor y <code>resetHotels()</code> desaparecerá del diagrama 3.</span></p></footer>
+
+<script>{
+const L={U:['Usuario',''],A:['LoginActivity','ui'],M:['MainActivity','ui'],N:['MainActivity (nuevo)','ui'],X:['DialogLogout','ui'],Y:['DialogLogout (nuevo)','ui'],V:['MainViewModel','ui'],G:['GetUserUseCase','domain'],C:['LogoutUseCase','domain'],R:['UserRepositoryImpl','data'],S:['SessionPreferences','data'],H:['HotelRepositoryImpl','data'],D:['DaoHotels','data']};
+// Pasos: '>' llamada, '<' respuesta, 'o' acción propia, 's' estado, 'n' nota, 'io' / '/io' hilo de fondo
+const abrir=[['>','U','M','pulsa Cerrar sesión'],['o','M','closeDrawer() y logout()'],['>','M','X','show()'],['<','X','U','¿Seguro que quieres cerrar la sesión?']];
+const alLogin=[['<','V','M','sessionClosed = true'],['o','M','goToLogin()'],['>','M','A','startActivity(Intent)'],['o','M','CLEAR_TASK: Android lo destruye'],['<','A','U','ve el formulario']];
+const D=[
+{id:'no',t:'1. Pulsa No',p:'Se cierra el diálogo y no cambia nada.',l:'UMXV',
+ s:[...abrir,['>','U','X','pulsa No'],['o','X','dialog.dismiss()'],['<','X','U','sigue en la misma pantalla'],['n','V','V','No interviene']],
+ c:'El logout no es un destino del grafo, por eso MainActivity lo trata con su propio listener del Drawer. Pulsar «atrás» o tocar fuera del diálogo también lo cierra sin tocar la sesión.'},
+{id:'si',t:'2. Pulsa Sí: lo que hace la interfaz',p:'El diálogo sólo avisa. Quien navega es MainActivity, al ver que la sesión se ha cerrado.',l:'UAMXVC',
+ s:[...abrir,['>','U','X','pulsa Sí'],['>','X','V','logout()'],['o','V','viewModelScope.launch { … }'],['>','V','C','logoutUseCase()'],['o','X','el diálogo se cierra solo'],['n','C','C','Borra: ver el 3'],['<','C','V','terminado'],['s','V','true'],...alLogin],
+ c:'DialogLogout usa activityViewModels, así que habla con el mismo MainViewModel que observa MainActivity. NEW_TASK y CLEAR_TASK vacían la pila: si después pulsa «atrás» en el login, sale de la app y no vuelve a los hoteles.'},
+{id:'datos',t:'3. Pulsa Sí: cómo se borran los datos',p:'Una sola acción del usuario necesita dos repositorios. De unirlos se encarga LogoutUseCase.',l:'VCRSHD',
+ s:[['>','V','C','logoutUseCase()'],['>','C','R','logout()'],['io'],['>','R','S','clear()'],['o','S','commit: vacía sesion.xml'],['<','S','R','vaciado'],['/io'],['<','R','C','terminado'],['>','C','H','resetHotels()'],['io'],['>','H','D','resetHotels()'],['o','D','withLock: clear() y addAll()'],['<','D','H','lista inicial'],['/io'],['<','H','C','terminado'],['<','C','V','terminado'],['s','V','true']],
+ c:'El orden importa. _sessionClosed cambia al final, cuando la sesión ya está borrada. Si cambiara antes, el login podría encontrarla todavía y volver a entrar. Los hoteles se reinician porque DaoHotels es un singleton y sigue vivo mientras viva la app.'},
+{id:'rotar',t:'4. Gira el móvil con el diálogo abierto',p:'Android recrea el Activity y el diálogo. El ViewModel es el mismo.',l:'UMNYV',
+ s:[['n','U','M','El diálogo está abierto'],['>','U','M','gira el móvil'],['o','M','onDestroy(): deja de observar'],['n','V','V','Sobrevive'],['>','M','N','Android lo recrea'],['>','N','V','by viewModels: el mismo'],['>','N','V','observe(user, sessionClosed)'],['<','V','N','user, sessionClosed = false'],['o','N','renderHeader(user)'],['>','N','Y','lo restaura'],['<','Y','U','sigue viendo la pregunta'],['>','U','Y','pulsa Sí'],['>','Y','V','logout()'],['n','Y','V','Sigue como en el 2']],
+ c:'El diálogo se restaura solo porque es un DialogFragment con el constructor vacío. Con un AlertDialog suelto se habría perdido al girar. Como sessionClosed vale false, MainActivity no navega.'},
+{id:'sin-sesion',t:'5. Entra en MainActivity y no hay sesión',p:'Es una protección. Puede pasar si Android mata la app tras borrar la sesión, antes de abrir el login, y después la restaura.',l:'UAMVGRS',
+ s:[['>','U','M','vuelve a la app'],['o','M','Android lo recrea: onCreate()'],['>','M','V','by viewModels: lo crea'],['s','V','false'],['o','V','init: viewModelScope.launch { … }'],['>','V','G','getUserUseCase()'],['>','G','R','getUser()'],['io'],['>','R','S','getUser()'],['>','M','V','observe(…)'],['<','V','M','sessionClosed = false'],['o','S','no hay ningún email guardado'],['<','S','R','null'],['/io'],['<','R','G','null'],['<','G','V','null'],['s','V','true'],...alLogin],
+ c:'Es el mismo final que el del logout: MainActivity no distingue por qué no hay sesión, sólo mira sessionClosed. El lanzador del móvil abre siempre LoginActivity, y ninguna otra app puede abrir MainActivity porque tiene exported="false".'},
+{id:'salir',t:'6. Sale de la app justo después de pulsar Sí',p:'Pulsa Inicio, el borrado termina en segundo plano y después vuelve.',l:'UAMVC',
+ s:[['n','V','C','Borrado en marcha'],['>','U','M','pulsa Inicio'],['o','M','onStop(): su observador queda inactivo'],['<','C','V','terminado'],['s','V','true'],['n','M','V','LiveData guarda el valor, pero no avisa'],['>','U','M','vuelve a la app'],['o','M','onStart(): observador activo'],...alLogin],
+ c:'Con el botón «atrás» desde los hoteles es distinto: MainActivity se destruye y viewModelScope cancela la corrutina. Como la sesión es lo primero que se borra, lo que podría quedar sin hacer es el reinicio de los hoteles. El margen es de milisegundos.'}
+];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const gap=176,x0=88,top=78;
+function svg(d){
+ const k=[...d.l],x=c=>x0+k.indexOf(c)*gap,W=x0*2+(k.length-1)*gap;
+ let y=top+26,n=0,bg='',o='',io=null;
+ const data=k.filter(c=>L[c][1]=='data');
+ const txt=(X,Y,s,a='middle',e='')=>`<text x="${X}" y="${Y}" text-anchor="${a}" font-size="13" fill="var(--ink)" stroke="${io!==null&&X>x(data[0])-70?'var(--pale)':'var(--bg)'}" stroke-width="5" stroke-linejoin="round" paint-order="stroke" ${e}>${esc(s)}</text>`;
+ const num=(X,Y)=>{n++;return `<circle cx="${X}" cy="${Y}" r="10" fill="var(--slate)"/><text x="${X}" y="${Y+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--bg)">${n}</text>`};
+ for(const [t,a,b,c] of d.s){
+  if(t=='io'){io=y-2;y+=26}
+  else if(t=='/io'){const X=x(data[0])-70,X2=x(data[data.length-1])+80;bg+=`<rect x="${X}" y="${io}" width="${X2-X}" height="${y-io-6}" rx="6" fill="var(--pale)"/>`;o+=`<text x="${X2-10}" y="${io+19}" text-anchor="end" font-size="13" stroke="var(--pale)" stroke-width="5" paint-order="stroke" font-weight="600" fill="var(--slate)">Dispatchers.IO</text>`;io=null;y+=12}
+  else if(t=='>'||t=='<'){y+=28;const p=x(a),q=x(b),s=q>p?1:-1,m=(p+q)/2;
+   o+=txt(m,y-9,c)+`<path d="M${p+s*10} ${y}H${q-s*2}" fill="none" stroke="var(--ink)" stroke-width="1.6" ${t=='<'?'stroke-dasharray="6 5"':''} marker-end="url(#h-${d.id})"/>`+num(p,y);y+=20}
+  else if(t=='o'){y+=20;const X=x(a),last=k.indexOf(a)==k.length-1;o+=txt(last?X-17:X+17,y+4,b,last?'end':'start')+num(X,y);y+=18}
+  else if(t=='s'){y+=6;const s='_sessionClosed = '+b,w=s.length*7.4+20;o+=`<rect x="${x(a)-w/2}" y="${y}" width="${w}" height="28" rx="14" fill="var(--red)"/><text x="${x(a)}" y="${y+19}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--onred)">${esc(s)}</text>`;y+=34}
+  else if(t=='n'){y+=8;const m=(x(a)+x(b))/2,w=Math.max(c.length*7.1+24,x(b)-x(a)+60),X=Math.min(Math.max(m-w/2,4),W-w-4);o+=`<rect x="${X}" y="${y}" width="${w}" height="30" fill="var(--bg)" stroke="var(--slate)" stroke-width="1.3"/><text x="${X+w/2}" y="${y+20}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(c)}</text>`;y+=38}
+ }
+ y+=16;let h='';
+ for(const g of['ui','domain','data']){const q=k.filter(c=>L[c][1]==g);if(q.length){const a=x(q[0])-80,b=x(q[q.length-1])+80;h+=`<path d="M${a} 24H${b}" stroke="var(--slate)" stroke-width="3"/><text x="${a}" y="15" font-size="13" font-weight="600" fill="var(--slate)">${g}</text>`}}
+ const box=Y=>k.map(c=>`<rect x="${x(c)-80}" y="${Y}" width="160" height="38" rx="5" fill="${c=='U'?'var(--pale)':'var(--bg)'}" stroke="var(--ink)" stroke-width="1.4"/><text x="${x(c)}" y="${Y+24}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${L[c][0]}</text>`).join('');
+ const life=k.map(c=>`<path d="M${x(c)} ${top-4}V${y}" stroke="var(--line)" stroke-width="1.5"/>`).join('');
+ return `<svg style="min-width:${Math.round(W*.86)}px;max-width:${W}px" viewBox="0 0 ${W} ${y+42}" role="img" aria-label="${esc(d.t+'. '+d.p)}"><defs><marker id="h-${d.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>${bg}${life}${h}${box(36)}${o}${box(y)}</svg>`}
+document.getElementById('d').innerHTML=D.map(d=>`<section id="${d.id}"><h2>${esc(d.t)}</h2><p><span>${esc(d.p)}</span></p><figure><div class="scroll" tabindex="0" role="group" aria-label="Diagrama desplazable">${svg(d)}</div><figcaption>${esc(d.c)}</figcaption></figure></section>`).join('');
+}</script></body></html>

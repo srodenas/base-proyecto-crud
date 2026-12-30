@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Secuencias del CRUD de hoteles</title>
+<meta name="claude:search" content="Diagramas de secuencia UML del CRUD de hoteles de una app Android en Kotlin con MVVM y Clean Architecture. Diez diagramas separados: carga inicial, añadir, editar, borrar, campo vacío, cancelar, rotar con el diálogo abierto, rotar mientras se guarda, cambiar de pantalla mientras se guarda y borrar dos hoteles seguidos. Se lee de arriba abajo, con un mapa al principio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--soft:light-dark(#4a5459,#a9b8bf);--red:light-dark(#d3110a,#ff7a6e);--onred:light-dark(#fff,#10191e);--slate:light-dark(#2e6f8e,#7fbdda);--pale:light-dark(#e3ecf0,#1c2c35);--line:light-dark(#b9c4c9,#40525c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(28px,4vw,52px) max(4vw,16px)}
+header>*,section>*,footer>*{max-width:1240px;margin-inline:auto}
+header{background:var(--pale)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin-block:0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}
+p{margin-block:0 14px}p>span{display:block;max-width:68ch}
+section{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+figure{margin-block:20px 0}
+figcaption{margin-top:14px;max-width:72ch}
+svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+a{color:var(--slate)}svg a text{fill:var(--slate);text-decoration:underline}
+a:focus-visible{outline:3px solid var(--slate);outline-offset:3px}
+code{font-size:.92em;overflow-wrap:anywhere}
+ul{margin:0 auto;padding-left:20px}li{margin-bottom:6px;max-width:72ch}
+</style></head><body>
+
+<header>
+<h1>Secuencias del CRUD de hoteles</h1>
+<p><span>Añadir, editar y borrar siguen el mismo camino: un diálogo avisa a <code>HotelesViewModel</code>, <code>DaoHotels</code> cambia la lista y el Fragment la vuelve a pintar.</span></p>
+<figure><div class="scroll"><svg style="min-width:660px;max-width:1000px" viewBox="0 0 1000 320" role="img" aria-label="Desde HotelesFragment se abre un diálogo. Si se cancela o falta un campo, se vuelve sin cambios. Si se confirma, se guarda en DaoHotels y se publica la lista nueva. La carga inicial publica la lista directamente.">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.8">
+<path d="M176 124H322" marker-end="url(#m)"/><path d="M322 158H178" marker-end="url(#m)"/>
+<path d="M482 140H594" marker-end="url(#m)"/><path d="M756 140H826" marker-end="url(#m)"/>
+<path d="M97 110V40H910V108" marker-end="url(#m)"/>
+<path d="M366 172V232H440V174" marker-end="url(#m)"/><path d="M638 172V232H712V174" marker-end="url(#m)"/>
+</g>
+<g text-anchor="middle" font-size="16" font-weight="600">
+<g fill="var(--bg)" stroke="currentColor" stroke-width="1.5"><rect x="20" y="110" width="156" height="60" rx="6"/><rect x="324" y="110" width="158" height="60" rx="6"/><rect x="596" y="110" width="160" height="60" rx="6"/></g>
+<rect x="828" y="110" width="160" height="60" rx="6" fill="var(--red)"/>
+<g fill="currentColor"><text x="98" y="146">HotelesFragment</text><text x="403" y="146">Diálogo</text><text x="676" y="146">Guardar</text></g>
+<text x="908" y="146" fill="var(--onred)">Lista nueva</text>
+</g>
+<g text-anchor="middle" font-size="14">
+<a href="#carga"><text x="504" y="30">1. Carga inicial</text></a>
+<text x="250" y="112" fill="currentColor">pulsa un botón</text>
+<a href="#vacio"><text x="250" y="180">5. Campo vacío</text></a>
+<a href="#cancelar"><text x="250" y="204">6. Cancelar</text></a>
+<a href="#anadir"><text x="538" y="78">2. Añadir</text></a>
+<a href="#editar"><text x="538" y="102">3. Editar</text></a>
+<a href="#borrar"><text x="538" y="126">4. Borrar</text></a>
+<a href="#rotar"><text x="403" y="254">7. Rotar el móvil</text></a>
+<a href="#rotar-guardando"><text x="675" y="254">8. Rotar el móvil</text></a>
+<a href="#pantalla"><text x="675" y="278">9. Cambiar de pantalla</text></a>
+<a href="#seguidos"><text x="675" y="302">10. Borrar otro enseguida</text></a>
+</g></svg></div></figure>
+</header>
+
+<section>
+<h2>Cómo leerlos</h2>
+<ul>
+<li>El tiempo va de arriba abajo. Los números marcan el orden de los pasos.</li>
+<li>Flecha continua: una llamada. Flecha discontinua: una respuesta o un aviso de <code>LiveData</code>.</li>
+<li>Etiqueta roja: el ViewModel cambia el valor de uno de sus <code>LiveData</code>.</li>
+<li>Zona sombreada: trabajo en un hilo de fondo (<code>Dispatchers.IO</code>). Todo lo demás ocurre en el hilo principal.</li>
+</ul>
+</section>
+<main id="d"></main>
+<footer style="border-top:1px solid var(--line)"><p><span>El error de red no aparece porque hoy no existe en el código. Habrá que añadirlo cuando <code>DaoHotels</code> se sustituya por una API con Retrofit.</span></p></footer>
+
+<script>{
+const L={U:['Usuario',''],K:['NavController','ui'],F:['HotelesFragment','ui'],N:['Fragment (nuevo)','ui'],X:['DialogNewHotel','ui'],E:['DialogEditHotel','ui'],B:['DialogDeleteHotel','ui'],Y:['Diálogo','ui'],Z:['Diálogo (nuevo)','ui'],V:['HotelesViewModel','ui'],A:['AddHotelUseCase','domain'],P:['UpdateHotelUseCase','domain'],Q:['DeleteHotelUseCase','domain'],G:['GetHotelsUseCase','domain'],R:['HotelRepositoryImpl','data'],D:['DaoHotels','data']};
+// Pasos: '>' llamada, '<' respuesta, 'o' acción propia, 's' estado, 'n' nota, 'io' / '/io' hilo de fondo
+// Guardar: caso de uso + pedir la lista nueva. Es igual en añadir, editar y borrar
+const guardar=(c,uso,met,op)=>[['o','V','viewModelScope.launch { … }'],['>','V',c,uso],['>',c,'R',met],['io'],['>','R','D',met],['o','D','delay(300) y '+op],['<','D','R','terminado'],['/io'],['<','R',c,'terminado'],['<',c,'V','terminado'],
+['>','V','G','getHotelsUseCase()'],['>','G','R','getHotels()'],['io'],['>','R','D','getDataHotels()'],['o','D','delay(300) y toList()'],['<','D','R','copia de la lista'],['/io'],['<','R','G','lista nueva'],['<','G','V','lista nueva']];
+const pintar=(cambio,...notify)=>[['s','V','_hotelChange = '+cambio],['s','V','_hotels = lista nueva'],['<','V','F','hotels = lista nueva'],['o','F','listHotel = lista nueva'],...notify.map(t=>['o','F',t]),['>','F','V','onHotelChangeDone()'],['s','V','_hotelChange = null']];
+const D=[
+{id:'carga',t:'1. Carga inicial',p:'Se entra en la pantalla de hoteles y se pide la lista.',l:'UFVGRD',
+ s:[['>','U','F','entra en Hoteles'],['o','F','onViewCreated(): adaptador vacío'],['>','F','V','by viewModels: lo crea'],['o','V','init: viewModelScope.launch { … }'],['>','V','G','getHotelsUseCase()'],['>','G','R','getHotels()'],['io'],['>','R','D','getDataHotels()'],['>','F','V','observe(hotels, message)'],['o','D','delay(300) y toList()'],['<','D','R','copia de la lista'],['/io'],['<','R','G','List<Hotel>'],['<','G','V','List<Hotel>'],['s','V','_hotels = lista'],['<','V','F','hotels = lista'],['o','F','listHotel = lista'],['o','F','hotelChange es null: notifyDataSetChanged()'],['>','F','V','onHotelChangeDone()'],['<','F','U','ve los hoteles']],
+ c:'El ViewModel no se crea hasta que el Fragment lo usa por primera vez, porque by viewModels es perezoso. Al observar no llega nada todavía: _hotels no tiene valor hasta que responde DaoHotels.'},
+{id:'anadir',t:'2. Añade un hotel',p:'Es el recorrido completo. Editar y borrar sólo cambian en el diálogo, el caso de uso y el notify.',l:'UFXVAGRD',
+ s:[['>','U','F','pulsa el botón de añadir'],['<','F','U','Toast: Añadiremos…'],['>','F','X','show()'],['>','U','X','rellena los campos y pulsa Añadir'],['o','X','recoge los datos: ninguno vacío'],['>','X','V','addHotel(hotel)'],...guardar('A','addHotelUseCase(hotel)','addHotel(hotel)','add()'),...pintar('Inserted(último)','notifyItemInserted(último) y scroll'),['<','F','U','ve el hotel al final']],
+ c:'Son dos viajes a DaoHotels, uno para guardar y otro para pedir la lista, así que el cambio tarda unos 600 ms en verse. _hotelChange va siempre antes que _hotels: cuando llega la lista, el Fragment ya sabe qué notify lanzar.'},
+{id:'editar',t:'3. Edita un hotel',p:'El diálogo recibe el hotel y su posición en un Bundle.',l:'UFEVPGRD',
+ s:[['>','U','F','pulsa editar en un hotel'],['>','F','V','getHotel(pos)'],['<','V','F','Hotel'],['>','F','E','newInstance() y show()'],['<','E','U','ve los datos del hotel'],['>','U','E','los cambia y pulsa Aceptar'],['o','E','ningún campo obligatorio vacío'],['>','E','V','editHotel(pos, hotel)'],...guardar('P','updateHotelUseCase(…)','updateHotel(pos, hotel)','lista[pos] = hotel'),...pintar('Updated(pos)','notifyItemRemoved(pos)','notifyItemInserted(pos) y scroll'),['<','F','U','ve el hotel cambiado']],
+ c:'getHotel() no necesita corrutina, porque lee la lista que ya está en el LiveData. Hotel es inmutable: no se modifica el que había, se sustituye por otro. La URL de la imagen es el único campo que puede quedar vacío.'},
+{id:'borrar',t:'4. Borra un hotel',p:'Pide confirmación y, al terminar, avisa con un mensaje.',l:'UFBVQGRD',
+ s:[['>','U','F','pulsa borrar en un hotel'],['>','F','V','getHotel(pos)'],['<','V','F','Hotel'],['>','F','B','newInstance() y show()'],['<','B','U','¿Deseas borrar el alojamiento…?'],['>','U','B','pulsa Sí'],['>','B','V','deleteHotel(pos)'],...guardar('Q','deleteHotelUseCase(pos)','deleteHotel(pos)','removeAt(pos)'),...pintar('Removed(pos)','notifyItemRemoved(pos)'),['s','V','_message = "Pueblo borrado"'],['<','V','F','message = texto'],['<','F','U','Toast: Pueblo borrado'],['>','F','V','onMessageShown()'],['s','V','_message = null']],
+ c:'Es la única operación que usa _message. El ViewModel no puede mostrar un Toast porque no conoce la vista: publica el texto y el Fragment lo enseña. Al borrar no hay scroll.'},
+{id:'vacio',t:'5. Acepta con algún campo vacío',p:'Los obligatorios son nombre, ciudad, provincia y teléfono. Lo resuelve el diálogo solo.',l:'UFYV',
+ s:[['n','U','Y','El diálogo de añadir o editar está abierto'],['>','U','Y','pulsa Añadir o Aceptar'],['o','Y','falta un campo obligatorio'],['<','Y','U','Toast: Algún campo está vacío'],['o','Y','dialog.cancel(): se cierra'],['n','V','V','No interviene']],
+ c:'El diálogo se cierra y se pierde lo que se había escrito: para corregirlo hay que abrirlo otra vez. Los campos no usan trim(), así que un nombre con sólo espacios sí se acepta.'},
+{id:'cancelar',t:'6. Cancela el diálogo',p:'Sirve para los tres diálogos: Cancelar en añadir y editar, No en borrar.',l:'UFYV',
+ s:[['>','U','F','pulsa uno de los botones'],['>','F','Y','show()'],['>','U','Y','pulsa Cancelar o No'],['o','Y','cancel() o dismiss()'],['<','Y','U','ve la misma lista'],['n','V','V','No cambia nada']],
+ c:'Pulsar «atrás» o tocar fuera del diálogo hace lo mismo.'},
+{id:'rotar',t:'7. Gira el móvil con el diálogo abierto',p:'Android recrea el Fragment y el diálogo. El ViewModel es el mismo.',l:'UFNZV',
+ s:[['n','U','F','El diálogo está abierto'],['>','U','F','gira el móvil'],['o','F','onDestroyView(): deja de observar'],['n','V','V','Sobrevive'],['>','F','N','Android lo recrea'],['>','N','V','by viewModels: el mismo'],['>','N','V','observe(hotels, message)'],['<','V','N','hotels = la misma lista'],['o','N','hotelChange es null: notifyDataSetChanged()'],['>','N','Z','lo restaura con su Bundle'],['<','Z','U','sigue viendo el diálogo'],['>','U','Z','confirma'],['>','Z','V','llama a su método'],['n','Z','V','Sigue como en el 2, el 3 o el 4']],
+ c:'Android recrea el diálogo con su constructor vacío y le devuelve el Bundle, así que conserva la posición y el hotel. requireParentFragment() apunta al Fragment nuevo, que tiene el mismo ViewModel. La lista no se vuelve a pedir a DaoHotels.'},
+{id:'rotar-guardando',t:'8. Gira el móvil mientras se guarda',p:'La corrutina es del ViewModel, no del Fragment, y por eso no se interrumpe.',l:'UFNVG',
+ s:[['n','V','G','Guardando: corrutina suspendida'],['>','U','F','gira el móvil'],['o','F','onDestroyView(): deja de observar'],['n','V','V','Sobrevive'],['>','F','N','Android lo recrea'],['>','N','V','observe(hotels, message)'],['<','V','N','hotels = lista vieja'],['o','N','hotelChange es null: notifyDataSetChanged()'],['<','G','V','lista nueva'],['s','V','_hotelChange = Inserted, Updated o Removed'],['s','V','_hotels = lista nueva'],['<','V','N','hotels = lista nueva'],['o','N','notifyItem… del cambio'],['>','N','V','onHotelChangeDone()'],['<','N','U','ve el cambio']],
+ c:'Por eso _hotelChange se publica al final, junto a _hotels. Si se publicara antes de pedir la lista, el Fragment nuevo recibiría la lista vieja con un cambio que todavía no tiene, y el RecyclerView podría fallar con «Inconsistency detected».'},
+{id:'pantalla',t:'9. Cambia de pantalla mientras se guarda',p:'Va a otra pantalla, el guardado termina y después vuelve con «atrás».',l:'UKFVG',
+ s:[['n','V','G','Guardando: corrutina suspendida'],['>','U','K','pulsa Fragmento 1'],['>','K','F','onDestroyView()'],['n','F','F','Sigue en la pila, sin vista'],['<','G','V','lista nueva'],['s','V','_hotelChange = Inserted, Updated o Removed'],['s','V','_hotels = lista nueva'],['n','F','V','Nadie observa: LiveData guarda los valores'],['>','U','K','pulsa «atrás»'],['>','K','F','onViewCreated()'],['>','F','V','observe(hotels, message)'],['<','V','F','hotels = lista nueva'],['o','F','notifyItem… del cambio'],['>','F','V','onHotelChangeDone()'],['<','F','U','ve el cambio']],
+ c:'Al volver con «atrás» es el mismo Fragment con el mismo ViewModel, pero con una vista nueva. Por eso se observa con viewLifecycleOwner: con this quedarían dos observadores. LiveData guarda los dos valores, así que el cambio no se pierde.'},
+{id:'seguidos',t:'10. Borra otro hotel antes de que se actualice la lista',p:'Es un fallo del código actual. Durante unos 600 ms la pantalla enseña la lista vieja, y sus posiciones ya no valen.',l:'UFBVD',
+ s:[['n','U','F','Lista: A, B, C, D'],['>','U','B','confirma borrar A (posición 0)'],['>','B','V','deleteHotel(0)'],['>','V','D','deleteHotel(0)'],['>','U','F','pulsa borrar en C'],['>','F','B','newInstance(2, "C")'],['o','D','removeAt(0): quedan B, C, D'],['<','D','V','lista nueva'],['<','V','F','hotels = B, C, D'],['n','B','B','Conserva la posición 2'],['<','B','U','¿Deseas borrar el alojamiento C?'],['>','U','B','pulsa Sí'],['>','B','V','deleteHotel(2)'],['>','V','D','deleteHotel(2)'],['o','D','removeAt(2): borra D'],['<','F','U','ve B y C, sin D']],
+ c:'Se han omitido el caso de uso y el repositorio. El diálogo guarda la posición, no el hotel, y la posición ha cambiado por debajo. Si el segundo hotel fuera el último, removeAt() fallaría por estar fuera de rango y la app se cerraría. Con editar pasa lo mismo: se cambiaría otro hotel. La solución de fondo es que cada hotel tenga un id, como tendrá con la API.'}
+];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const gap=176,x0=88,top=78;
+function svg(d){
+ const k=[...d.l],x=c=>x0+k.indexOf(c)*gap,W=x0*2+(k.length-1)*gap;
+ let y=top+26,n=0,bg='',o='',io=null;
+ const data=k.filter(c=>L[c][1]=='data');
+ const txt=(X,Y,s,a='middle',e='')=>`<text x="${X}" y="${Y}" text-anchor="${a}" font-size="13" fill="var(--ink)" stroke="${io!==null&&X>x(data[0])-70?'var(--pale)':'var(--bg)'}" stroke-width="5" stroke-linejoin="round" paint-order="stroke" ${e}>${esc(s)}</text>`;
+ const num=(X,Y)=>{n++;return `<circle cx="${X}" cy="${Y}" r="10" fill="var(--slate)"/><text x="${X}" y="${Y+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--bg)">${n}</text>`};
+ for(const [t,a,b,c] of d.s){
+  if(t=='io'){io=y-2;y+=26}
+  else if(t=='/io'){const X=x(data[0])-70,X2=x(data[data.length-1])+80;bg+=`<rect x="${X}" y="${io}" width="${X2-X}" height="${y-io-6}" rx="6" fill="var(--pale)"/>`;o+=`<text x="${X2-10}" y="${io+19}" text-anchor="end" font-size="13" stroke="var(--pale)" stroke-width="5" paint-order="stroke" font-weight="600" fill="var(--slate)">Dispatchers.IO</text>`;io=null;y+=12}
+  else if(t=='>'||t=='<'){y+=28;const p=x(a),q=x(b),s=q>p?1:-1,m=(p+q)/2;
+   o+=txt(m,y-9,c)+`<path d="M${p+s*10} ${y}H${q-s*2}" fill="none" stroke="var(--ink)" stroke-width="1.6" ${t=='<'?'stroke-dasharray="6 5"':''} marker-end="url(#h-${d.id})"/>`+num(p,y);y+=20}
+  else if(t=='o'){y+=20;const X=x(a),last=k.indexOf(a)==k.length-1;o+=txt(last?X-17:X+17,y+4,b,last?'end':'start')+num(X,y);y+=18}
+  else if(t=='s'){y+=6;const s=b,w=s.length*7.4+20;o+=`<rect x="${x(a)-w/2}" y="${y}" width="${w}" height="28" rx="14" fill="var(--red)"/><text x="${x(a)}" y="${y+19}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--onred)">${esc(s)}</text>`;y+=34}
+  else if(t=='n'){y+=8;const m=(x(a)+x(b))/2,w=Math.max(c.length*7.1+24,x(b)-x(a)+60),X=Math.min(Math.max(m-w/2,4),W-w-4);o+=`<rect x="${X}" y="${y}" width="${w}" height="30" fill="var(--bg)" stroke="var(--slate)" stroke-width="1.3"/><text x="${X+w/2}" y="${y+20}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(c)}</text>`;y+=38}
+ }
+ y+=16;let h='';
+ for(const g of['ui','domain','data']){const q=k.filter(c=>L[c][1]==g);if(q.length){const a=x(q[0])-80,b=x(q[q.length-1])+80;h+=`<path d="M${a} 24H${b}" stroke="var(--slate)" stroke-width="3"/><text x="${a}" y="15" font-size="13" font-weight="600" fill="var(--slate)">${g}</text>`}}
+ const box=Y=>k.map(c=>`<rect x="${x(c)-80}" y="${Y}" width="160" height="38" rx="5" fill="${c=='U'?'var(--pale)':'var(--bg)'}" stroke="var(--ink)" stroke-width="1.4"/><text x="${x(c)}" y="${Y+24}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${L[c][0]}</text>`).join('');
+ const life=k.map(c=>`<path d="M${x(c)} ${top-4}V${y}" stroke="var(--line)" stroke-width="1.5"/>`).join('');
+ return `<svg style="min-width:${Math.round(W*.86)}px;max-width:${W}px" viewBox="0 0 ${W} ${y+42}" role="img" aria-label="${esc(d.t+'. '+d.p)}"><defs><marker id="h-${d.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>${bg}${life}${h}${box(36)}${o}${box(y)}</svg>`}
+document.getElementById('d').innerHTML=D.map(d=>`<section id="${d.id}"><h2>${esc(d.t)}</h2><p><span>${esc(d.p)}</span></p><figure><div class="scroll" tabindex="0" role="group" aria-label="Diagrama desplazable">${svg(d)}</div><figcaption>${esc(d.c)}</figcaption></figure></section>`).join('');
+}</script></body></html>

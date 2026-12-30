@@ -20,4 +20,5 @@ interface HotelRepository {
     suspend fun addHotel(hotel: Hotel)                    //añade un hotel al final
     suspend fun updateHotel(position: Int, hotel: Hotel)  //sustituye el hotel de esa posición
     suspend fun deleteHotel(position: Int)                //elimina el hotel de esa posición
+    suspend fun resetHotels()                             //vuelve a la lista inicial (al cerrar sesión)
 }

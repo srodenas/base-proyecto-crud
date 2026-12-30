@@ -6,8 +6,6 @@
    See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- La sesión (SessionPreferences) no se copia: si no, aparecería abierta en otro móvil -->
+    <exclude domain="sharedpref" path="sesion.xml" />
 </full-backup-content>

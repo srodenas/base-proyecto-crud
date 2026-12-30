@@ -69,4 +69,16 @@ class DaoHotels private constructor() {
         delay(SIMULATED_DELAY)
         mutex.withLock { listHotels.removeAt(position) }
     }
+
+    /*
+    Vuelve a dejar los datos iniciales. Lo usamos al cerrar sesión: este objeto es un singleton y
+    sigue vivo mientras viva la app, así que el siguiente usuario vería los cambios del anterior.
+    No lleva delay porque no simula ninguna petición a la API: sólo limpiamos nuestra memoria.
+     */
+    suspend fun resetHotels() {
+        mutex.withLock {
+            listHotels.clear()
+            listHotels.addAll(Repository.listHotels)
+        }
+    }
 }

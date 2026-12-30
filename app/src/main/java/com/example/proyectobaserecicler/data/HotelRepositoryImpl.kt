@@ -38,4 +38,8 @@ class HotelRepositoryImpl(private val dao: DaoHotels) : HotelRepository {
     override suspend fun deleteHotel(position: Int) = withContext(Dispatchers.IO) {
         dao.deleteHotel(position)
     }
+
+    override suspend fun resetHotels() = withContext(Dispatchers.IO) {
+        dao.resetHotels()
+    }
 }

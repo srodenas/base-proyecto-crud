@@ -4,16 +4,11 @@
    for details.
 -->
 <data-extraction-rules>
+    <!-- La sesión (SessionPreferences) no se copia: si no, aparecería abierta en otro móvil -->
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="sharedpref" path="sesion.xml" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="sesion.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>

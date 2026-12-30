@@ -1,11 +1,13 @@
 package com.example.proyectobaserecicler.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -19,10 +21,15 @@ import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.onNavDestinationSelected
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.bumptech.glide.Glide
 import com.example.proyectobaserecicler.R
 import com.example.proyectobaserecicler.databinding.ActivityMainBinding
 import com.example.proyectobaserecicler.databinding.NavHeaderBinding
+import com.example.proyectobaserecicler.domain.models.User
 import com.example.proyectobaserecicler.ui.dialog.DialogLogout
+import com.example.proyectobaserecicler.ui.login.LoginActivity
+import com.example.proyectobaserecicler.ui.viewmodel.MainViewModel
+import com.example.proyectobaserecicler.ui.viewmodel.MainViewModelFactory
 
 /*
 El Activity es ahora el "marco" de la app: Toolbar arriba, Drawer a la izquierda, BottomNavigation
@@ -39,6 +46,9 @@ class MainActivity : AppCompatActivity() {
     lateinit var binding : ActivityMainBinding
     private lateinit var navController: NavController
     private lateinit var appBarConfiguration: AppBarConfiguration
+
+    //ViewModel de la sesión (usuario y logout). Lo comparte con DialogLogout.
+    private val viewModel: MainViewModel by viewModels { MainViewModelFactory(this) }
 
     /*
     BOTÓN "ATRÁS" CON EL DRAWER ABIERTO: queremos que cierre el Drawer, no que salga de la pantalla.
@@ -113,7 +123,7 @@ class MainActivity : AppCompatActivity() {
         initToolbar()
         initDrawer()
         initBottomNavigation()
-        initHeader()
+        initSession()
     }
 
 
@@ -282,19 +292,45 @@ class MainActivity : AppCompatActivity() {
     /*
     Cabecera del Drawer (nav_header.xml). No es un include: el NavigationView la infla por su cuenta,
     por eso la recuperamos con getHeaderView(0) y le hacemos bind para tener su ViewBinding.
-    De momento mostramos un usuario de ejemplo. Cuando tengamos el registro, pondremos aquí los
-    datos del usuario registrado (la foto, por ejemplo, con Glide en headerBinding.ivUser).
+    Mostramos los datos del usuario que ha iniciado sesión. Si no tiene foto, se queda el icono que
+    ya trae el layout.
      */
-    private fun initHeader() {
+    private fun renderHeader(user: User) {
         val headerBinding = NavHeaderBinding.bind(binding.navView.getHeaderView(0))
-        headerBinding.tvUserName.text = getString(R.string.nav_header_name)
-        headerBinding.tvUserEmail.text = getString(R.string.nav_header_email)
-        headerBinding.ivUser.setImageResource(R.drawable.ic_account_circle_24)
+        headerBinding.tvUserName.text = user.name
+        headerBinding.tvUserEmail.text = user.email
+        if (user.image.isNotEmpty()) {
+            Glide.with(this).load(user.image).into(headerBinding.ivUser)
+        }
     }
 
 
     /*
-    Muestra el diálogo de confirmación del logout.
+    Observamos la sesión:
+    1.- user: cuando el ViewModel ha leído el usuario guardado, pintamos la cabecera del Drawer.
+    2.- sessionClosed: cuando ya no hay sesión, volvemos al login.
+     */
+    private fun initSession() {
+        viewModel.user.observe(this) { user -> renderHeader(user) }
+        viewModel.sessionClosed.observe(this) { closed -> if (closed) goToLogin() }
+    }
+
+    /*
+    Volvemos al login vaciando la pila de Activities:
+    - FLAG_ACTIVITY_CLEAR_TASK: destruye todos los Activities que hubiera (éste incluido).
+    - FLAG_ACTIVITY_NEW_TASK: obligatorio para poder usar el anterior.
+    Así, al pulsar "atrás" en el login se sale de la app, y nunca se vuelve a una pantalla con la
+    sesión ya cerrada.
+     */
+    private fun goToLogin() {
+        val intent = Intent(this, LoginActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+    }
+
+
+    /*
+    Muestra el diálogo de confirmación del logout. Si se confirma, él avisa al ViewModel.
      */
     private fun logout() {
         DialogLogout().show(supportFragmentManager, "Cerramos la sesión")

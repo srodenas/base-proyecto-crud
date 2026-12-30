@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
 Cabecera del Drawer: imagen, nombre y correo del usuario.
-Ahora mismo muestra datos de ejemplo; cuando exista el registro de usuarios, MainActivity
-rellenará estas vistas con los datos del usuario registrado (la imagen, con Glide).
+MainActivity rellena estas vistas con los datos del usuario que ha iniciado sesión (la imagen, con
+Glide). Los textos tools:text sólo se ven en el editor de Android Studio, no en la app.
 La imagen es redonda gracias a ShapeableImageView + shapeAppearanceOverlay (ver themes.xml).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/colorPrimaryContainer"
@@ -30,15 +31,15 @@ La imagen es redonda gracias a ShapeableImageView + shapeAppearanceOverlay (ver 
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="@string/nav_header_name"
         android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="?attr/colorOnPrimaryContainer" />
+        android:textColor="?attr/colorOnPrimaryContainer"
+        tools:text="Nombre del usuario" />
 
     <TextView
         android:id="@+id/tv_user_email"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/nav_header_email"
         android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnPrimaryContainer" />
+        android:textColor="?attr/colorOnPrimaryContainer"
+        tools:text="email@ejemplo.com" />
 </LinearLayout>

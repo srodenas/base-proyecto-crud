@@ -10,10 +10,14 @@
     <string name="menu_fragmento2">Fragmento 2</string>
     <string name="menu_logout">Cerrar sesión</string>
 
-    <!-- Cabecera del Drawer: datos de ejemplo hasta que exista el registro de usuarios -->
+    <!-- Login -->
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_email">Email</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_button">Entrar</string>
+
+    <!-- Cabecera del Drawer: el nombre y el email los pone MainActivity con los datos de la sesión -->
     <string name="nav_header_image_desc">Imagen del usuario</string>
-    <string name="nav_header_name">Usuario invitado</string>
-    <string name="nav_header_email">invitado@ejemplo.com</string>
 
     <!-- Logout -->
     <string name="logout_title">Cerrar sesión</string>
@@ -26,5 +30,5 @@
     <string name="text_fragmento2">Fragmento 2</string>
 
     <!-- Créditos -->
-    <string name="creditos_texto">Proyecto didáctico de PMDM (Programación Multimedia y Dispositivos Móviles).\n\nCRUD de hoteles rurales con Clean Architecture y MVVM: ViewModel, LiveData, corrutinas, RecyclerView y DialogFragment.\n\nNavegación con Navigation Component: NavigationDrawer, BottomNavigationView y menú de opciones en la Toolbar.\n\nLibrerías: AndroidX, Material Components, Navigation y Glide.\nIconos: Material Icons (Google, licencia Apache 2.0).</string>
+    <string name="creditos_texto">Proyecto didáctico de PMDM (Programación Multimedia y Dispositivos Móviles).\n\nCreado por Santiago Rodenas Herráiz, profesor de la asignatura PMDM.\n\nCRUD de hoteles rurales con Clean Architecture y MVVM: ViewModel, LiveData, corrutinas, RecyclerView y DialogFragment.\n\nNavegación con Navigation Component: NavigationDrawer, BottomNavigationView y menú de opciones en la Toolbar.\n\nLibrerías: AndroidX, Material Components, Navigation y Glide.\nIconos: Material Icons (Google, licencia Apache 2.0).</string>
 </resources>

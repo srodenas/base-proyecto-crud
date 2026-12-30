@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Secuencias del login</title>
+<meta name="claude:search" content="Diagramas de secuencia UML del login de una app Android en Kotlin con MVVM y Clean Architecture. Ocho diagramas separados, uno por posibilidad: arranque sin sesión, con sesión, campos vacíos, datos incorrectos, login correcto, doble pulsación, rotación y salida de la app. Se lee de arriba abajo, con un mapa de estados al principio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--soft:light-dark(#4a5459,#a9b8bf);--red:light-dark(#d3110a,#ff7a6e);--onred:light-dark(#fff,#10191e);--slate:light-dark(#2e6f8e,#7fbdda);--pale:light-dark(#e3ecf0,#1c2c35);--line:light-dark(#b9c4c9,#40525c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(28px,4vw,52px) max(4vw,16px)}
+header>*,section>*,footer>*{max-width:1240px;margin-inline:auto}
+header{background:var(--pale)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin-block:0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}
+p{margin-block:0 14px}p>span{display:block;max-width:68ch}
+section{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+figure{margin-block:20px 0}
+figcaption{margin-top:14px;max-width:72ch}
+svg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+a{color:var(--slate)}svg a text{fill:var(--slate);text-decoration:underline}
+a:focus-visible{outline:3px solid var(--slate);outline-offset:3px}
+code{font-size:.92em;overflow-wrap:anywhere}
+ul{margin:0 auto;padding-left:20px}li{margin-bottom:6px;max-width:72ch}
+</style></head><body>
+
+<header>
+<h1>Secuencias del login</h1>
+<p><span>La pantalla de login siempre está en uno de cuatro estados (<code>LoginState</code>). Hay ocho posibilidades, y cada una tiene su propio diagrama más abajo.</span></p>
+<figure><div class="scroll"><svg style="min-width:660px;max-width:1000px" viewBox="0 0 1000 330" role="img" aria-label="De CheckingSession se pasa a Form si no hay sesión o a LoggedIn si la hay. De Form se pasa a Loading, y de Loading se vuelve a Form si los datos son incorrectos o se llega a LoggedIn si son correctos.">
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.8">
+<path d="M190 140H312" marker-end="url(#m)"/>
+<path d="M482 124H604" marker-end="url(#m)"/>
+<path d="M604 158H482" marker-end="url(#m)"/>
+<path d="M774 140H826" marker-end="url(#m)"/>
+<path d="M105 110V40H910V108" marker-end="url(#m)"/>
+<path d="M360 172V232H434V174" marker-end="url(#m)"/>
+<path d="M652 172V232H726V174" marker-end="url(#m)"/>
+</g>
+<g text-anchor="middle" font-size="16" font-weight="600">
+<g fill="var(--bg)" stroke="currentColor" stroke-width="1.5"><rect x="20" y="110" width="170" height="60" rx="6"/><rect x="314" y="110" width="168" height="60" rx="6"/><rect x="606" y="110" width="168" height="60" rx="6"/></g>
+<rect x="828" y="110" width="160" height="60" rx="6" fill="var(--red)"/>
+<g fill="currentColor"><text x="105" y="146">CheckingSession</text><text x="398" y="146">Form</text><text x="690" y="146">Loading</text></g>
+<text x="908" y="146" fill="var(--onred)">LoggedIn</text>
+</g>
+<g text-anchor="middle" font-size="14">
+<a href="#con-sesion"><text x="508" y="30">2. Ya había sesión</text></a>
+<a href="#sin-sesion"><text x="252" y="126">1. Sin sesión</text></a>
+<text x="543" y="112" fill="currentColor">pulsa Entrar</text>
+<a href="#incorrecto"><text x="543" y="180">4. Incorrecto</text></a>
+<a href="#correcto"><text x="800" y="92">5. Correcto</text></a>
+<a href="#vacios"><text x="397" y="254">3. Campos vacíos</text></a>
+<a href="#doble"><text x="689" y="254">6. Doble pulsación</text></a>
+<a href="#rotar"><text x="689" y="278">7. Rotar el móvil</text></a>
+<a href="#salir"><text x="689" y="302">8. Salir de la app</text></a>
+</g></svg></div></figure>
+</header>
+
+<section>
+<h2>Cómo leerlos</h2>
+<ul>
+<li>El tiempo va de arriba abajo. Los números marcan el orden de los pasos.</li>
+<li>Flecha continua: una llamada. Flecha discontinua: una respuesta o un aviso de <code>LiveData</code>.</li>
+<li>Etiqueta roja: el ViewModel cambia el valor de <code>_state</code>.</li>
+<li>Zona sombreada: trabajo en un hilo de fondo (<code>Dispatchers.IO</code>). Todo lo demás ocurre en el hilo principal.</li>
+</ul>
+</section>
+<main id="d"></main>
+<footer style="border-top:1px solid var(--line)"><p><span>Falta una posibilidad que hoy no existe en el código: el error de red. Aparecerá cuando <code>DaoUsers</code> se sustituya por una API con Retrofit.</span></p></footer>
+
+<script>{
+const L={U:['Usuario',''],M:['MainActivity','ui'],A:['LoginActivity','ui'],B:['LoginActivity (nuevo)','ui'],V:['LoginViewModel','ui'],G:['GetUserUseCase','domain'],L:['LoginUseCase','domain'],R:['UserRepositoryImpl','data'],D:['DaoUsers','data'],S:['SessionPreferences','data']};
+// Pasos: '>' llamada, '<' respuesta, 'o' acción propia, 's' estado, 'n' nota, 'io' / '/io' hilo de fondo
+const arranque=(txt,res)=>[
+['>','U','A','abre la app'],['o','A','onCreate(): infla el layout, con el formulario oculto'],
+['>','A','V','by viewModels: lo crea'],['s','V','CheckingSession'],['o','V','init: viewModelScope.launch { … }'],
+['>','V','G','getUserUseCase()'],['>','G','R','getUser()'],['io'],['>','R','S','getUser()'],
+['>','A','V','observe(state, message)'],['<','V','A','CheckingSession'],
+['o','S',txt],['<','S','R',res],['/io'],['<','R','G',res],['<','G','V',res]];
+const entrar=[['>','U','A','pulsa Entrar o ✓'],['o','A','login(): lee los campos, no están vacíos'],['>','A','V','login(email, password)'],['s','V','Loading'],['<','V','A','state = Loading'],['o','A','muestra el ProgressBar y desactiva el botón'],['o','V','viewModelScope.launch { … }'],['>','V','L','loginUseCase(…)']];
+const alMain=[['<','V','A','state = LoggedIn'],['o','A','goToMain()'],['>','A','M','startActivity(Intent)'],['o','A','finish(): el login sale de la pila']];
+const D=[
+{id:'sin-sesion',t:'1. Se abre la app y no hay sesión',p:'No hay ningún email guardado, así que se muestra el formulario.',l:'UAVGRS',
+ s:[...arranque('no hay ningún email guardado','null'),['s','V','Form'],['<','V','A','state = Form'],['o','A','hace visible el formulario'],['<','A','U','ve el formulario']],
+ c:'Mientras se lee el fichero, la corrutina está suspendida y el hilo principal sigue libre: por eso los pasos 8 y 9 ocurren antes de tener la respuesta. En ese momento el formulario sigue oculto, y así no se ve un parpadeo.'},
+{id:'con-sesion',t:'2. Se abre la app y ya había sesión',p:'El comienzo es igual que en el 1. Cambia lo que devuelve SessionPreferences.',l:'UMAVGRS',
+ s:[...arranque('encuentra el email: crea el User','User'),['s','V','LoggedIn'],...alMain,['<','M','U','ve los hoteles']],
+ c:'El ViewModel sólo publica LoggedIn. Quien navega es la vista. El usuario no viaja en el Intent: MainActivity lo vuelve a leer de la sesión.'},
+{id:'vacios',t:'3. Pulsa Entrar con algún campo vacío',p:'Lo resuelve la vista sola. No se llega a llamar al ViewModel.',l:'UAV',
+ s:[['>','U','A','pulsa Entrar o ✓'],['o','A','login(): lee email (con trim) y contraseña'],['o','A','alguno de los dos está vacío'],['<','A','U','Toast de aviso'],['n','V','V','No interviene: sigue en Form']],
+ c:'El texto del Toast es «Tienes que rellenar el email y la contraseña». Si el email sólo tiene espacios también cuenta como vacío, por el trim(). En la contraseña no hay trim(): un espacio puede formar parte de ella.'},
+{id:'incorrecto',t:'4. El email o la contraseña son incorrectos',p:'Se valida, se avisa del error y se vuelve al formulario.',l:'UAVLRD',
+ s:[...entrar,['>','L','R','login(email, password)'],['io'],['>','R','D','login(email, password)'],['o','D','delay(300): simula la API'],['o','D','los datos no coinciden'],['<','D','R','null'],['/io'],['<','R','L','null'],['<','L','V','null'],
+ ['o','V','_message = "Email o contraseña incorrectos"'],['<','V','A','message = texto'],['<','A','U','Toast con el error'],['>','A','V','onMessageShown()'],['o','V','_message = null'],['s','V','Form'],['<','V','A','state = Form'],['o','A','oculta el ProgressBar y activa el botón']],
+ c:'SessionPreferences no aparece porque no se toca: sin usuario válido no se guarda nada. El aviso onMessageShown() borra el mensaje. Si no, LiveData lo volvería a entregar al rotar y el Toast saldría dos veces.'},
+{id:'correcto',t:'5. Los datos son correctos',p:'Es el recorrido completo: valida, guarda la sesión y entra.',l:'UMAVLRDS',
+ s:[...entrar,['>','L','R','login(email, password)'],['io'],['>','R','D','login(email, password)'],['o','D','delay(300) y coinciden'],['<','D','R','User'],['>','R','S','saveUser(user)'],['o','S','commit: escribe sesion.xml'],['<','S','R','guardado'],['/io'],['<','R','L','User'],['<','L','V','User'],['s','V','LoggedIn'],...alMain,['<','M','U','ve los hoteles']],
+ c:'Es el repositorio quien une las dos fuentes: primero DaoUsers valida y después SessionPreferences guarda. La contraseña llega hasta DaoUsers y ahí termina: no está en el User ni en el fichero.'},
+{id:'doble',t:'6. Vuelve a pulsar mientras se valida',p:'Hay dos protecciones, una en la vista y otra en el ViewModel.',l:'UAVL',
+ s:[...entrar,['n','V','L','Validación en marcha'],['>','U','A','pulsa Entrar otra vez'],['o','A','botón desactivado: no hay click'],['>','U','A','pulsa ✓ en el teclado'],['>','A','V','login(email, password)'],['o','V','_state no es Form: return'],['<','L','V','User o null'],['n','A','V','Sigue como en el 4 o el 5']],
+ c:'Desactivar el botón no basta, porque la tecla ✓ del teclado no depende de él. La comprobación del ViewModel cubre los dos caminos, y sólo se hace una validación.'},
+{id:'rotar',t:'7. Gira el móvil mientras se valida',p:'El Activity se destruye y se crea otro. El ViewModel es el mismo.',l:'UABVL',
+ s:[['n','V','L','Validación en marcha: state = Loading'],['>','U','A','gira el móvil'],['o','A','onDestroy(): deja de observar'],['n','V','L','El ViewModel sobrevive y la corrutina sigue'],['>','A','B','Android lo recrea'],['>','B','V','by viewModels: el mismo'],['>','B','V','observe(state, message)'],['<','V','B','state = Loading'],['o','B','vuelve a mostrar el ProgressBar'],['<','L','V','User o null'],['s','V','LoggedIn o Form'],['<','V','B','nuevo estado'],['n','B','V','Sigue como en el 4 o el 5']],
+ c:'Como init no se ejecuta otra vez, no se vuelve a comprobar la sesión ni se repite la validación. El Activity nuevo recibe el último estado porque LiveData lo guarda.'},
+{id:'salir',t:'8. Sale de la app mientras se valida',p:'Pulsa Inicio, la validación termina en segundo plano y después vuelve.',l:'UMAVL',
+ s:[['n','V','L','Validación en marcha: state = Loading'],['>','U','A','pulsa Inicio'],['o','A','onStop(): su observador queda inactivo'],['<','L','V','User'],['s','V','LoggedIn'],['n','A','V','LiveData guarda el valor, pero no avisa'],['>','U','A','vuelve a la app'],['o','A','onStart(): observador activo'],...alMain,['<','M','U','ve los hoteles']],
+ c:'LiveData sólo avisa a observadores activos, así que no se abre MainActivity con la app en segundo plano. Con el botón «atrás» pasa lo mismo desde Android 12. En versiones anteriores el Activity se destruye y viewModelScope cancela la corrutina: si aún estaba en el delay(300), no se guarda la sesión.'}
+];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const gap=176,x0=88,top=78;
+function svg(d){
+ const k=[...d.l],x=c=>x0+k.indexOf(c)*gap,W=x0*2+(k.length-1)*gap;
+ let y=top+26,n=0,bg='',o='',io=null;
+ const data=k.filter(c=>L[c][1]=='data');
+ const txt=(X,Y,s,a='middle',e='')=>`<text x="${X}" y="${Y}" text-anchor="${a}" font-size="13" fill="var(--ink)" stroke="${io!==null&&X>x(data[0])-70?'var(--pale)':'var(--bg)'}" stroke-width="5" stroke-linejoin="round" paint-order="stroke" ${e}>${esc(s)}</text>`;
+ const num=(X,Y)=>{n++;return `<circle cx="${X}" cy="${Y}" r="10" fill="var(--slate)"/><text x="${X}" y="${Y+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--bg)">${n}</text>`};
+ for(const [t,a,b,c] of d.s){
+  if(t=='io'){io=y-2;y+=26}
+  else if(t=='/io'){const X=x(data[0])-70,X2=x(data[data.length-1])+80;bg+=`<rect x="${X}" y="${io}" width="${X2-X}" height="${y-io-6}" rx="6" fill="var(--pale)"/>`;o+=`<text x="${X2-10}" y="${io+19}" text-anchor="end" font-size="13" stroke="var(--pale)" stroke-width="5" paint-order="stroke" font-weight="600" fill="var(--slate)">Dispatchers.IO</text>`;io=null;y+=12}
+  else if(t=='>'||t=='<'){y+=28;const p=x(a),q=x(b),s=q>p?1:-1,m=(p+q)/2;
+   o+=txt(m,y-9,c)+`<path d="M${p+s*10} ${y}H${q-s*2}" fill="none" stroke="var(--ink)" stroke-width="1.6" ${t=='<'?'stroke-dasharray="6 5"':''} marker-end="url(#h-${d.id})"/>`+num(p,y);y+=20}
+  else if(t=='o'){y+=20;const X=x(a),last=k.indexOf(a)==k.length-1;o+=txt(last?X-17:X+17,y+4,b,last?'end':'start')+num(X,y);y+=18}
+  else if(t=='s'){y+=6;const s='_state = '+b,w=s.length*7.4+20;o+=`<rect x="${x(a)-w/2}" y="${y}" width="${w}" height="28" rx="14" fill="var(--red)"/><text x="${x(a)}" y="${y+19}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--onred)">${esc(s)}</text>`;y+=34}
+  else if(t=='n'){y+=8;const m=(x(a)+x(b))/2,w=Math.max(c.length*7.1+24,x(b)-x(a)+60),X=Math.min(Math.max(m-w/2,4),W-w-4);o+=`<rect x="${X}" y="${y}" width="${w}" height="30" fill="var(--bg)" stroke="var(--slate)" stroke-width="1.3"/><text x="${X+w/2}" y="${y+20}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(c)}</text>`;y+=38}
+ }
+ y+=16;let h='';
+ for(const g of['ui','domain','data']){const q=k.filter(c=>L[c][1]==g);if(q.length){const a=x(q[0])-80,b=x(q[q.length-1])+80;h+=`<path d="M${a} 24H${b}" stroke="var(--slate)" stroke-width="3"/><text x="${a}" y="15" font-size="13" font-weight="600" fill="var(--slate)">${g}</text>`}}
+ const box=Y=>k.map(c=>`<rect x="${x(c)-80}" y="${Y}" width="160" height="38" rx="5" fill="${c=='U'?'var(--pale)':'var(--bg)'}" stroke="var(--ink)" stroke-width="1.4"/><text x="${x(c)}" y="${Y+24}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${L[c][0]}</text>`).join('');
+ const life=k.map(c=>`<path d="M${x(c)} ${top-4}V${y}" stroke="var(--line)" stroke-width="1.5"/>`).join('');
+ return `<svg style="min-width:${Math.round(W*.86)}px;max-width:${W}px" viewBox="0 0 ${W} ${y+42}" role="img" aria-label="${esc(d.t+'. '+d.p)}"><defs><marker id="h-${d.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>${bg}${life}${h}${box(36)}${o}${box(y)}</svg>`}
+document.getElementById('d').innerHTML=D.map(d=>`<section id="${d.id}"><h2>${esc(d.t)}</h2><p><span>${esc(d.p)}</span></p><figure><div class="scroll" tabindex="0" role="group" aria-label="Diagrama desplazable">${svg(d)}</div><figcaption>${esc(d.c)}</figcaption></figure></section>`).join('');
+}</script></body></html>
